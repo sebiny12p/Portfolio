@@ -1,971 +1,1992 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="default">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sebastian Paris — Systems, Graphics &amp; Game Engineering Portfolio</title>
-  <meta name="description" content="Engineering portfolio of Sebastian Paris (@sebiny12p) — C++20 real-time graphics &amp; game engines, INRIA drone swarm robotics, high-concurrency PostgreSQL systems, and full-stack web applications." />
-  <meta property="og:title" content="Sebastian Paris — Engineering &amp; Game Dev Portfolio" />
-  <meta property="og:description" content="C++20 / Raylib / GLSL games (playable in browser via WebAssembly), INRIA heterogeneous drone swarm simulation, commercial Steam game Sebio, and high-concurrency backend systems." />
+  <title>Sebiny Labs — Sebastian Paris</title>
+  <meta name="description" content="Portfolio of Sebastian Paris (@sebiny12p) — C++20 games &amp; 3D engines, INRIA drone swarm simulations, Sebio on Steam, Playfinder, and PostgreSQL backend systems." />
+  <meta property="og:title" content="Sebiny Labs — Sebastian Paris" />
+  <meta property="og:description" content="C++20 / OpenGL ES games playable in browser, INRIA heterogeneous drone swarm research, Sebio on Steam, and Playfinder." />
   <meta property="og:image" content="https://sebiny12p.github.io/Portfolio/assets/og-card.png" />
   <meta property="og:url" content="https://sebiny12p.github.io/Portfolio/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://sebiny12p.github.io/Portfolio/assets/og-card.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    (function() {
+      var mode = localStorage.getItem('pf-mode') || 'dark';
+      document.documentElement.classList.toggle('light', mode === 'light');
+      document.documentElement.classList.toggle('dark', mode !== 'light');
+      var colorTheme = localStorage.getItem('pf-color-theme') || 'default';
+      document.documentElement.setAttribute('data-theme', colorTheme);
+    })();
+  </script>
   <style>
-    :root {
-      --bg-0: #070a12;
-      --bg-1: #0d1322;
-      --bg-card: rgba(16, 23, 40, 0.82);
-      --bg-card-hover: rgba(22, 32, 56, 0.94);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(96, 165, 250, 0.45);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent-cyan: #38bdf8;
-      --accent-gold: #fbbf24;
-      --accent-emerald: #34d399;
-      --accent-violet: #a78bfa;
-      --accent-orange: #fb923c;
-      --radius: 14px;
-      --max-w: 1180px;
+    /* Playfinder Theme System */
+    :root,
+    html[data-theme="default"] {
+      --bg:           #050713;
+      --bg-soft:      #090d1d;
+      --card:         rgba(12,15,39,.8);
+      --card-soft:    rgba(17,22,56,.58);
+      --panel:        rgba(12,15,39,.8);
+      --panel-strong: rgba(12,15,39,.9);
+      --panel-soft:   rgba(17,22,56,.58);
+      --border:       rgba(255,255,255,.08);
+      --border-hi:    rgba(139,92,246,.34);
+      --line:         rgba(255,255,255,.08);
+      --line-strong:  rgba(139,92,246,.34);
+      --text:         #a9b5d2;
+      --text-strong:  #f4f7ff;
+      --text-soft:    #7280a2;
+      --text-muted:   #7280a2;
+      --purple:       #8b5cf6;
+      --cyan:         #22d3ee;
+      --teal:         #34d399;
+      --orange:       #fb923c;
+      --green:        #34d399;
+      --amber:        #fb923c;
+      --rose:         #fb7185;
+      --nav:          rgba(5,7,19,.68);
+      --btn:          linear-gradient(135deg,#7c3aed,#0ea5e9);
+      --shadow:       0 20px 80px rgba(0,0,0,.34);
+      --ambient-1:    rgba(124,58,237,.14);
+      --ambient-2:    rgba(8,145,178,.12);
+      --ambient-3:    rgba(251,146,60,.08);
+      --radial-1:     rgba(139,92,246,.16);
+      --radial-2:     rgba(34,211,238,.12);
+      --radial-3:     rgba(251,146,60,.08);
+      --shine-1:      rgba(139,92,246,.42);
+      --shine-2:      rgba(34,211,238,.24);
+      --star-alpha:   1;
+      --star-hue:     265;
+      --star-hue-alt: 193;
+      --glow:          rgba(124,58,237,.22);
+      --glow-hover:    rgba(124,58,237,.28);
+      --accent-soft:   rgba(139,92,246,.08);
+      --accent-mid:    rgba(139,92,246,.15);
+      --accent-border: rgba(139,92,246,.22);
+      --accent-bg:     rgba(139,92,246,.12);
+      --scrollbar:     rgba(139,92,246,.35);
+    }
+
+    html[data-theme="default"].light,
+    html.light:not([data-theme]) {
+      --bg:           #ece8f4;
+      --bg-soft:      #f4eff9;
+      --card:         rgba(251,249,255,.84);
+      --card-soft:    rgba(242,238,249,.65);
+      --panel:        rgba(251,249,255,.84);
+      --panel-strong: rgba(251,249,255,.94);
+      --panel-soft:   rgba(242,238,249,.65);
+      --border:       rgba(102,85,166,.13);
+      --border-hi:    rgba(124,58,237,.3);
+      --line:         rgba(102,85,166,.13);
+      --line-strong:  rgba(124,58,237,.3);
+      --text:         #5e5879;
+      --text-strong:  #1f1a33;
+      --text-soft:    #7f789c;
+      --text-muted:   #7f789c;
+      --purple:       #7c3aed;
+      --cyan:         #0891b2;
+      --teal:         #0f766e;
+      --orange:       #ea580c;
+      --green:        #0f766e;
+      --nav:          rgba(236,232,244,.76);
+      --btn:          linear-gradient(135deg,#7c3aed,#0891b2);
+      --shadow:       0 16px 64px rgba(86,67,132,.12);
+      --ambient-1:    rgba(124,58,237,.08);
+      --ambient-2:    rgba(8,145,178,.06);
+      --ambient-3:    rgba(251,146,60,.05);
+      --radial-1:     rgba(139,92,246,.08);
+      --radial-2:     rgba(34,211,238,.06);
+      --radial-3:     rgba(251,146,60,.04);
+      --shine-1:      rgba(124,58,237,.26);
+      --shine-2:      rgba(34,211,238,.14);
+      --star-alpha:   .2;
+      --glow:          rgba(124,58,237,.14);
+      --glow-hover:    rgba(124,58,237,.18);
+      --scrollbar:     rgba(124,58,237,.25);
+    }
+
+    html[data-theme="neon"] {
+      --bg: #07020e; --bg-soft: #0e0518; --card: rgba(18,4,36,.82); --card-soft: rgba(24,8,48,.6);
+      --panel: rgba(18,4,36,.82); --panel-strong: rgba(18,4,36,.92); --panel-soft: rgba(24,8,48,.6);
+      --border: rgba(255,255,255,.07); --border-hi: rgba(236,72,153,.4); --line: rgba(255,255,255,.07); --line-strong: rgba(236,72,153,.4);
+      --text: #c8b4e0; --text-strong: #fef0ff; --text-soft: #9478b8; --text-muted: #9478b8;
+      --purple: #e946bd; --cyan: #00f0ff; --teal: #06ffa5; --orange: #ff6b2b; --green: #06ffa5;
+      --nav: rgba(7,2,14,.78); --btn: linear-gradient(135deg,#e946bd,#00f0ff); --shadow: 0 20px 80px rgba(0,0,0,.5);
+      --ambient-1: rgba(233,70,189,.16); --ambient-2: rgba(0,240,255,.1); --ambient-3: rgba(6,255,165,.06);
+      --radial-1: rgba(233,70,189,.18); --radial-2: rgba(0,240,255,.12); --radial-3: rgba(255,107,43,.06);
+      --shine-1: rgba(233,70,189,.5); --shine-2: rgba(0,240,255,.3); --star-alpha: 1; --star-hue: 310; --star-hue-alt: 180;
+      --glow: rgba(233,70,189,.24); --glow-hover: rgba(233,70,189,.32); --accent-soft: rgba(233,70,189,.08);
+      --accent-mid: rgba(233,70,189,.15); --accent-border: rgba(233,70,189,.22); --accent-bg: rgba(233,70,189,.12); --scrollbar: rgba(233,70,189,.35);
+    }
+    html[data-theme="neon"].light {
+      --bg: #faf0f8; --bg-soft: #fef5fc; --card: rgba(255,245,253,.86); --card-soft: rgba(252,238,249,.68);
+      --panel: rgba(255,245,253,.86); --panel-strong: rgba(255,245,253,.95); --border: rgba(180,60,140,.12); --border-hi: rgba(233,70,189,.32);
+      --line: rgba(180,60,140,.12); --line-strong: rgba(233,70,189,.32); --text: #7a4d72; --text-strong: #2d0a26; --text-soft: #9e6e94; --text-muted: #9e6e94;
+      --purple: #c026a3; --cyan: #0891a2; --teal: #059670; --orange: #dc4a10; --green: #059670; --nav: rgba(250,240,248,.8);
+      --btn: linear-gradient(135deg,#c026a3,#0891a2); --shadow: 0 16px 64px rgba(160,50,120,.1); --star-alpha: .15;
+    }
+
+    html[data-theme="ocean"] {
+      --bg: #020c18; --bg-soft: #051424; --card: rgba(4,20,44,.82); --card-soft: rgba(6,28,58,.6);
+      --panel: rgba(4,20,44,.82); --panel-strong: rgba(4,20,44,.92); --panel-soft: rgba(6,28,58,.6);
+      --border: rgba(255,255,255,.07); --border-hi: rgba(56,189,248,.32); --line: rgba(255,255,255,.07); --line-strong: rgba(56,189,248,.32);
+      --text: #8db8d6; --text-strong: #e8f4ff; --text-soft: #5d8aaa; --text-muted: #5d8aaa;
+      --purple: #38bdf8; --cyan: #06b6d4; --teal: #2dd4bf; --orange: #f59e0b; --green: #2dd4bf;
+      --nav: rgba(2,12,24,.78); --btn: linear-gradient(135deg,#0284c7,#06b6d4); --shadow: 0 20px 80px rgba(0,0,0,.4);
+      --ambient-1: rgba(2,132,199,.14); --ambient-2: rgba(6,182,212,.1); --ambient-3: rgba(45,212,191,.06);
+      --radial-1: rgba(56,189,248,.14); --radial-2: rgba(6,182,212,.1); --radial-3: rgba(45,212,191,.06);
+      --shine-1: rgba(56,189,248,.42); --shine-2: rgba(6,182,212,.26); --star-alpha: .8; --star-hue: 200; --star-hue-alt: 175;
+      --glow: rgba(2,132,199,.24); --glow-hover: rgba(2,132,199,.32); --accent-soft: rgba(56,189,248,.08);
+      --accent-mid: rgba(56,189,248,.15); --accent-border: rgba(56,189,248,.22); --accent-bg: rgba(56,189,248,.12); --scrollbar: rgba(56,189,248,.35);
+    }
+    html[data-theme="ocean"].light {
+      --bg: #ecf6fc; --bg-soft: #f2f9fe; --card: rgba(240,250,255,.86); --card-soft: rgba(230,245,252,.68);
+      --panel: rgba(240,250,255,.86); --panel-strong: rgba(240,250,255,.95); --border: rgba(30,100,160,.1); --border-hi: rgba(2,132,199,.28);
+      --line: rgba(30,100,160,.1); --line-strong: rgba(2,132,199,.28); --text: #3e6d8a; --text-strong: #0a2a42; --text-soft: #5e8ba6; --text-muted: #5e8ba6;
+      --purple: #0284c7; --cyan: #0891b2; --teal: #0d9488; --orange: #d97706; --green: #0d9488; --nav: rgba(236,246,252,.8);
+      --btn: linear-gradient(135deg,#0284c7,#0891b2); --shadow: 0 16px 64px rgba(10,60,100,.1); --star-alpha: .15;
+    }
+
+    html[data-theme="nature"] {
+      --bg: #050e08; --bg-soft: #0a1810; --card: rgba(8,24,14,.82); --card-soft: rgba(12,34,20,.6);
+      --panel: rgba(8,24,14,.82); --panel-strong: rgba(8,24,14,.92); --panel-soft: rgba(12,34,20,.6);
+      --border: rgba(255,255,255,.07); --border-hi: rgba(74,222,128,.32); --line: rgba(255,255,255,.07); --line-strong: rgba(74,222,128,.32);
+      --text: #93c4a4; --text-strong: #e6ffe8; --text-soft: #648a72; --text-muted: #648a72;
+      --purple: #4ade80; --cyan: #a3e635; --teal: #34d399; --orange: #fbbf24; --green: #4ade80;
+      --nav: rgba(5,14,8,.78); --btn: linear-gradient(135deg,#16a34a,#65a30d); --shadow: 0 20px 80px rgba(0,0,0,.36);
+      --ambient-1: rgba(74,222,128,.12); --ambient-2: rgba(163,230,53,.08); --ambient-3: rgba(251,191,36,.06);
+      --radial-1: rgba(74,222,128,.14); --radial-2: rgba(163,230,53,.08); --radial-3: rgba(251,191,36,.06);
+      --shine-1: rgba(74,222,128,.42); --shine-2: rgba(163,230,53,.24); --star-alpha: .7; --star-hue: 140; --star-hue-alt: 80;
+      --glow: rgba(22,163,74,.24); --glow-hover: rgba(22,163,74,.32); --accent-soft: rgba(74,222,128,.08);
+      --accent-mid: rgba(74,222,128,.15); --accent-border: rgba(74,222,128,.22); --accent-bg: rgba(74,222,128,.12); --scrollbar: rgba(74,222,128,.35);
+    }
+    html[data-theme="nature"].light {
+      --bg: #eef6ed; --bg-soft: #f4faf4; --card: rgba(242,255,243,.86); --card-soft: rgba(234,248,235,.68);
+      --panel: rgba(242,255,243,.86); --panel-strong: rgba(242,255,243,.95); --border: rgba(40,120,60,.1); --border-hi: rgba(22,163,74,.28);
+      --line: rgba(40,120,60,.1); --line-strong: rgba(22,163,74,.28); --text: #3d6e4a; --text-strong: #0a2e12; --text-soft: #5d8e6a; --text-muted: #5d8e6a;
+      --purple: #16a34a; --cyan: #65a30d; --teal: #0d9488; --orange: #d97706; --green: #16a34a; --nav: rgba(238,246,237,.8);
+      --btn: linear-gradient(135deg,#16a34a,#65a30d); --shadow: 0 16px 64px rgba(20,80,30,.1); --star-alpha: .15;
+    }
+
+    html[data-theme="vulcanic"] {
+      --bg: #090303; --bg-soft: #120606; --card: rgba(24,9,9,.82); --card-soft: rgba(34,14,14,.6);
+      --panel: rgba(24,9,9,.82); --panel-strong: rgba(18,6,6,.92); --panel-soft: rgba(34,14,14,.6);
+      --border: rgba(255,255,255,.06); --border-hi: rgba(239,68,68,.4); --line: rgba(255,255,255,.06); --line-strong: rgba(239,68,68,.4);
+      --text: #e2cccc; --text-strong: #fff0f0; --text-soft: #a38585; --text-muted: #a38585;
+      --purple: #ff3b30; --cyan: #ff8f00; --teal: #ffd000; --orange: #ff5e00; --green: #ffd000;
+      --nav: rgba(9,3,3,.78); --btn: linear-gradient(135deg,#ff3333,#ff8000); --shadow: 0 20px 80px rgba(0,0,0,.6);
+      --ambient-1: rgba(255,59,48,.16); --ambient-2: rgba(255,143,0,.1); --ambient-3: rgba(255,208,0,.06);
+      --radial-1: rgba(255,59,48,.18); --radial-2: rgba(255,143,0,.12); --radial-3: rgba(255,208,0,.06);
+      --shine-1: rgba(255,59,48,.5); --shine-2: rgba(255,143,0,.3); --star-alpha: .95; --star-hue: 12; --star-hue-alt: 35;
+      --glow: rgba(255,59,48,.24); --glow-hover: rgba(255,59,48,.32); --accent-soft: rgba(255,59,48,.08);
+      --accent-mid: rgba(255,59,48,.15); --accent-border: rgba(255,59,48,.22); --accent-bg: rgba(255,59,48,.12); --scrollbar: rgba(255,59,48,.35);
+    }
+    html[data-theme="vulcanic"].light {
+      --bg: #fdf5f5; --bg-soft: #fefafa; --card: rgba(255,245,245,.86); --card-soft: rgba(250,230,230,.68);
+      --panel: rgba(255,245,245,.86); --panel-strong: rgba(255,245,245,.95); --border: rgba(180,50,50,.12); --border-hi: rgba(239,68,68,.32);
+      --line: rgba(180,50,50,.12); --line-strong: rgba(239,68,68,.32); --text: #7a4d4d; --text-strong: #380b0b; --text-soft: #9e6e6e; --text-muted: #9e6e6e;
+      --purple: #c02626; --cyan: #ea580c; --teal: #b45309; --orange: #dc2626; --green: #16a34a; --nav: rgba(253,245,245,.8);
+      --btn: linear-gradient(135deg,#c02626,#ea580c); --shadow: 0 16px 64px rgba(160,50,50,.12); --star-alpha: .18;
+    }
+
+    html[data-theme="lightning"] {
+      --bg: #040409; --bg-soft: #080814; --card: rgba(12,12,30,.8); --card-soft: rgba(18,18,44,.55);
+      --panel: rgba(12,12,30,.8); --panel-strong: rgba(6,6,18,.92); --panel-soft: rgba(18,18,44,.55);
+      --border: rgba(255,255,255,.06); --border-hi: rgba(234,179,8,.4); --line: rgba(255,255,255,.06); --line-strong: rgba(234,179,8,.4);
+      --text: #e8e8f2; --text-strong: #fffff4; --text-soft: #9898ad; --text-muted: #9898ad;
+      --purple: #eab308; --cyan: #fbbf24; --teal: #fef08a; --orange: #f59e0b; --green: #facc15;
+      --nav: rgba(4,4,9,.78); --btn: linear-gradient(135deg,#ca8a04,#eab308); --shadow: 0 20px 80px rgba(0,0,0,.65);
+      --ambient-1: rgba(234,179,8,.16); --ambient-2: rgba(250,204,21,.1); --ambient-3: rgba(99,102,241,.06);
+      --radial-1: rgba(234,179,8,.18); --radial-2: rgba(250,204,21,.12); --radial-3: rgba(99,102,241,.08);
+      --shine-1: rgba(234,179,8,.5); --shine-2: rgba(250,204,21,.3); --star-alpha: .9; --star-hue: 48; --star-hue-alt: 60;
+      --glow: rgba(234,179,8,.24); --glow-hover: rgba(234,179,8,.32); --accent-soft: rgba(234,179,8,.08);
+      --accent-mid: rgba(234,179,8,.15); --accent-border: rgba(234,179,8,.22); --accent-bg: rgba(234,179,8,.12); --scrollbar: rgba(234,179,8,.35);
+    }
+    html[data-theme="lightning"].light {
+      --bg: #fcfbfa; --bg-soft: #fefdfc; --card: rgba(255,252,240,.86); --card-soft: rgba(250,244,220,.68);
+      --panel: rgba(255,252,240,.86); --panel-strong: rgba(255,252,240,.95); --border: rgba(180,140,40,.12); --border-hi: rgba(202,138,4,.3);
+      --line: rgba(180,140,40,.12); --line-strong: rgba(202,138,4,.3); --text: #736340; --text-strong: #3b3005; --text-soft: #9c8965; --text-muted: #9c8965;
+      --purple: #ca8a04; --cyan: #eab308; --teal: #854d0e; --orange: #d97706; --green: #b45309; --nav: rgba(252,251,250,.8);
+      --btn: linear-gradient(135deg,#ca8a04,#eab308); --shadow: 0 16px 64px rgba(120,95,20,.12); --star-alpha: .15;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg-0);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.16), transparent),
-        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(167, 139, 250, 0.10), transparent),
-        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      color: var(--text-main);
-      line-height: 1.6;
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-strong);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
     }
-
-    a { color: inherit; text-decoration: none; }
-
-    .container {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 18%, var(--radial-1), transparent 24%),
+        radial-gradient(circle at 82% 24%, var(--radial-2), transparent 25%),
+        radial-gradient(circle at 52% 86%, var(--radial-3), transparent 22%);
     }
+    a { text-decoration: none; color: inherit; }
+    #stars-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .ambient { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+    .ambient.a1 { width: 520px; height: 520px; left: -160px; top: -120px; background: var(--ambient-1); }
+    .ambient.a2 { width: 440px; height: 440px; right: -120px; top: 34vh; background: var(--ambient-2); }
+    .ambient.a3 { width: 380px; height: 380px; left: 24%; bottom: -120px; background: var(--ambient-3); }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 999px; }
 
-    /* Top Navigation */
-    header.nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(7, 10, 18, 0.80);
+    /* Playfinder Header */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
       border-bottom: 1px solid var(--border);
+      background: var(--nav);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
-
-    .nav-inner {
+    .header-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: 70px;
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
-      gap: 16px;
+      gap: 24px;
     }
-
-    .brand {
+    .header-brand {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: var(--text-strong);
+      white-space: nowrap;
+    }
+    .header-brand span { color: var(--purple); }
+    .header-nav {
       display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .header-link {
+      color: var(--text-soft);
+      font-size: 13px;
+      letter-spacing: .05em;
+      transition: color .2s, transform .2s;
+    }
+    .header-link:hover, .header-link.active {
+      color: var(--text-strong);
+      transform: translateY(-1px);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-account {
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: -0.01em;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line-strong);
+      background: var(--accent-bg);
+      box-shadow: 0 0 15px var(--glow);
+      color: var(--text);
+      transition: transform .25s, border-color .25s, box-shadow .25s;
     }
-
-    .brand-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--accent-gold);
-      border: 1px solid rgba(251, 191, 36, 0.32);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .nav-links a:hover { color: var(--text-main); }
-
-    /* Hero */
-    section.hero {
-      padding: 72px 0 48px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
-
-    .eyebrow-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 10px var(--accent-emerald);
-    }
-
-    h1.hero-title {
-      font-size: clamp(2.2rem, 4.6vw, 3.5rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      max-width: 860px;
-      margin-bottom: 18px;
-    }
-
-    h1.hero-title span.grad {
-      background: linear-gradient(95deg, #38bdf8 0%, #a78bfa 55%, #fbbf24 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    p.hero-sub {
-      font-size: 1.08rem;
-      color: var(--text-muted);
-      max-width: 760px;
-      margin-bottom: 28px;
-    }
-
-    p.hero-sub strong { color: var(--text-main); font-weight: 600; }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 44px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text-main);
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-      cursor: pointer;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--border-strong);
-      background: rgba(30, 41, 59, 0.95);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: rgba(125, 211, 252, 0.45);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
-      border-color: #7dd3fc;
-    }
-
-    .btn-gold {
-      background: rgba(251, 191, 36, 0.14);
-      border-color: rgba(251, 191, 36, 0.42);
-      color: var(--accent-gold);
-    }
-
-    .btn-gold:hover {
-      background: rgba(251, 191, 36, 0.24);
-      border-color: var(--accent-gold);
-    }
-
-    .btn-emerald {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: var(--accent-emerald);
-    }
-
-    .btn-emerald:hover {
-      background: rgba(16, 185, 129, 0.26);
-      border-color: var(--accent-emerald);
-    }
-
-    /* Engineering Metrics Strip */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .metric-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-    }
-
-    .metric-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    .metric-lbl {
-      font-size: 0.83rem;
-      color: var(--text-muted);
-    }
-
-    /* Stack Pills Section */
-    section.stack-section {
-      padding: 20px 0 36px;
-    }
-
-    .stack-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-    }
-
-    .stack-group {
-      background: rgba(13, 19, 34, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-    }
-
-    .stack-group h3 {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent-cyan);
-      margin-bottom: 10px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.09);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      color: #cbd5e1;
-    }
-
-    /* Filter Bar */
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin: 24px 0 24px;
-    }
-
-    .section-header h2 {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 7px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.75);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .filter-btn:hover { color: var(--text-main); border-color: rgba(148, 163, 184, 0.35); }
-    .filter-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    /* Project Grid */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 22px;
-      margin-bottom: 64px;
-    }
-
-    .project-card {
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
-    }
-
-    .project-card:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
+    .header-account:hover {
       transform: translateY(-2px);
+      box-shadow: 0 14px 28px var(--glow-hover);
+    }
+    .header-account strong {
+      display: block;
+      color: var(--text-strong);
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: .06em;
+    }
+    .header-account small {
+      color: var(--text);
+      font-size: 11px;
     }
 
-    .project-card.featured-wide {
-      grid-column: span 2;
-      display: grid;
-      grid-template-columns: 1.08fr 1fr;
-    }
-
-    .project-card.hidden { display: none; }
-
-    .media-wrap {
-      position: relative;
-      background: #050811;
-      border-bottom: 1px solid var(--border);
-      overflow: hidden;
-      aspect-ratio: 16 / 9;
+    /* Theme Switcher */
+    .theme-selector-wrap { position: relative; }
+    .pf-theme-toggle {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-strong);
+      backdrop-filter: blur(18px);
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .pf-theme-toggle:hover { transform: scale(1.06); border-color: var(--border-hi); }
+    .pf-theme-toggle svg { width: 18px; height: 18px; }
+    .icon-sun { display: none; }
+    html.light .icon-sun { display: block; }
+    html.light .icon-moon { display: none; }
+
+    .theme-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 60;
+      min-width: 205px;
+      padding: 10px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+      animation: dropIn .2s ease;
+    }
+    .theme-dropdown.open { display: grid; gap: 4px; }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .theme-dropdown-label {
+      padding: 6px 12px;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .theme-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      transition: all .2s;
+      width: 100%;
+      text-align: left;
+    }
+    .theme-option:hover {
+      background: rgba(255,255,255,.04);
+      border-color: var(--line);
+      color: var(--text-strong);
+    }
+    .theme-option.active {
+      background: var(--accent-soft);
+      border-color: var(--line-strong);
+      color: var(--text-strong);
+    }
+    .theme-swatch {
+      width: 22px; height: 22px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,.12);
+      flex-shrink: 0;
+    }
+    .theme-swatch-default   { background: linear-gradient(135deg, #7c3aed, #0ea5e9); }
+    .theme-swatch-neon      { background: linear-gradient(135deg, #e946bd, #00f0ff); }
+    .theme-swatch-ocean     { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+    .theme-swatch-nature    { background: linear-gradient(135deg, #16a34a, #a3e635); }
+    .theme-swatch-vulcanic  { background: linear-gradient(135deg, #ff3333, #ff8000); }
+    .theme-swatch-lightning { background: linear-gradient(135deg, #eab308, #fef08a); }
+    .theme-divider { height: 1px; margin: 4px 0; background: var(--line); }
+    .theme-mode-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 14px;
+    }
+    .theme-mode-label { font-size: 13px; color: var(--text); }
+    .theme-mode-toggle {
+      position: relative; width: 44px; height: 24px;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.08); cursor: pointer;
+      transition: background .25s, border-color .25s;
+    }
+    .theme-mode-toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--text-strong); transition: transform .25s;
+    }
+    html.light .theme-mode-toggle { background: rgba(0,0,0,.1); border-color: rgba(0,0,0,.15); }
+    html.light .theme-mode-toggle::after { transform: translateX(20px); }
+
+    .mobile-menu-toggle { display: none; }
+
+    /* Buttons */
+    .hero-cta, .session-link, .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 22px;
+      border-radius: 16px;
+      background: var(--btn);
+      color: #fff;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: transform .25s, box-shadow .25s;
+      box-shadow: 0 14px 30px var(--glow);
+      border: none;
+      cursor: pointer;
+    }
+    .hero-cta:hover, .session-link:hover, .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px var(--glow-hover);
+    }
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--text);
+      background: rgba(255,255,255,.025);
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: all .25s;
+      cursor: pointer;
+    }
+    .ghost-btn:hover {
+      border-color: var(--border-hi);
+      color: var(--text-strong);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .btn-sm {
+      padding: 10px 15px;
+      border-radius: 13px;
+      font-size: 10px;
     }
 
-    .project-card.featured-wide .media-wrap {
-      border-bottom: none;
-      border-right: 1px solid var(--border);
-      height: 100%;
-      aspect-ratio: auto;
-      min-height: 280px;
+    /* Hero Section */
+    .hero {
+      position: relative;
+      z-index: 1;
+      padding: 126px 24px 76px;
+    }
+    .hero-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: var(--accent-soft);
+      color: var(--text-strong);
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .eyebrow::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 16px var(--cyan);
+      animation: blink 1.9s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
+
+    .hero-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(36px, 5.4vw, 64px);
+      line-height: 1.06;
+      letter-spacing: -.02em;
+      margin-bottom: 22px;
+    }
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--purple), var(--cyan), var(--text-strong));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      max-width: 560px;
+      font-size: 17px;
+      line-height: 1.76;
+      color: var(--text);
+      margin-bottom: 28px;
+    }
+    .hero-sub strong { color: var(--text-strong); font-weight: 600; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+    .stat-chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: var(--text);
+      letter-spacing: .07em;
+      transition: border-color .2s, color .2s;
+    }
+    a.stat-chip:hover { border-color: var(--border-hi); color: var(--text-strong); }
+
+    /* Hero Floating Stage (Playfinder Signature) */
+    .hero-stage {
+      position: relative;
+      min-height: 590px;
+      perspective: 1200px;
+    }
+    .hero-glow {
+      position: absolute;
+      inset: 15% 18%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--radial-1), transparent 68%);
+      filter: blur(26px);
+    }
+    .orbit {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 50%;
+      animation: spin 24s linear infinite;
+    }
+    html.light .orbit { border-color: rgba(100,80,160,.1); }
+    .orbit.o1 { inset: 10%; }
+    .orbit.o2 { inset: 21%; animation-duration: 18s; animation-direction: reverse; border-color: rgba(34,211,238,.1); }
+    .orbit.o3 { inset: 32%; animation-duration: 12s; border-color: rgba(251,146,60,.09); }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .stage-card {
+      position: absolute;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--card), var(--card-soft));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      overflow: hidden;
+      transition: border-color .25s;
+    }
+    .stage-card:hover { border-color: var(--border-hi); }
+    .stage-card::before, .glass-card::before, .tech-card::before, .cta-wrap::before {
+      content: '';
+      position: absolute;
+      left: 12%; right: 12%; top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--shine-1), var(--shine-2), transparent);
+    }
+    .stage-card.sync { width: 312px; top: 24px; left: 16px; animation: floatA 7.4s ease-in-out infinite; }
+    .stage-card.session { width: 382px; right: 0; top: 128px; animation: floatB 9s ease-in-out infinite; z-index: 2; }
+    .stage-card.quest { width: 316px; left: 68px; bottom: 26px; animation: floatC 8s ease-in-out infinite; }
+    @keyframes floatA { 0%,100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-14px) rotate(-1deg); } }
+    @keyframes floatB { 0%,100% { transform: translateY(0) rotate(1.8deg); } 50% { transform: translateY(-16px) rotate(3.2deg); } }
+    @keyframes floatC { 0%,100% { transform: translateY(0) rotate(1deg); } 50% { transform: translateY(-12px) rotate(-1.5deg); } }
+
+    .overline {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: .18em;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .sync-grid { display: grid; gap: 9px; }
+    .sync-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .sync-row span { color: var(--text); }
+    .sync-row strong { font-weight: 600; color: var(--text-strong); }
+    .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); display: inline-block; }
+
+    .launcher-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .launcher-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: 'Orbitron', monospace;
+      font-size: 9.5px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .launcher-tabs button.active {
+      background: var(--accent-mid);
+      color: var(--text-strong);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+    .session-note {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      margin-bottom: 12px;
+    }
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .session-pill.short  { background: rgba(52,211,153,.09); border: 1px solid rgba(52,211,153,.22); color: var(--green); }
+    .session-pill.normal { background: rgba(34,211,238,.09); border: 1px solid rgba(34,211,238,.22); color: var(--cyan); }
+    .session-pill.long   { background: rgba(251,146,60,.09); border: 1px solid rgba(251,146,60,.24); color: var(--orange); }
+    .session-copy { font-size: 13px; line-height: 1.62; color: var(--text); }
+    .session-link { width: 100%; }
+
+    .quest-entry {
+      display: grid;
+      gap: 9px;
+      position: relative;
+      padding-left: 14px;
+    }
+    .quest-entry::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--purple), var(--cyan));
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      color: var(--text-soft);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .quest-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      letter-spacing: .04em;
+      color: var(--text-strong);
+    }
+    .quest-copy { color: var(--text); line-height: 1.58; font-size: 12.5px; }
+    .quest-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .quest-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.025);
+      font-family: 'Orbitron', monospace;
+      font-size: 8.5px;
+      color: var(--text-soft);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .quest-meta-chip::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
     }
 
-    .media-wrap img {
+    /* Sections */
+    section.content-section {
+      position: relative;
+      z-index: 1;
+      padding: 84px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--purple);
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .section-kicker::before, .section-kicker::after {
+      content: '';
+      width: 42px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--shine-1), transparent);
+    }
+    .section-title {
+      text-align: center;
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(26px, 3.8vw, 44px);
+      margin-bottom: 14px;
+      letter-spacing: -.01em;
+    }
+    .section-sub {
+      max-width: 640px;
+      margin: 0 auto 44px;
+      text-align: center;
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: var(--text);
+    }
+
+    /* Browser Arcade 3-Card Row */
+    .arcade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .glass-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--card), var(--card-soft));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .28s cubic-bezier(.22,1,.36,1), border-color .28s;
+    }
+    .glass-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-hi);
+    }
+    .glass-card.hidden { display: none; }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #040611;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .card-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform .45s ease;
     }
-
-    .media-pill {
+    .glass-card:hover .card-media img { transform: scale(1.03); }
+    .media-badge {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: rgba(7, 10, 18, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      color: var(--text-main);
-      backdrop-filter: blur(6px);
+      top: 14px; left: 14px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(5, 7, 19, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #f4f7ff;
     }
 
-    /* Terminal / Architecture visual banners for non-GIF systems projects */
-    .arch-banner {
+    /* Visual Graphic Cover for non-GIF cards (Playfinder orbital aesthetic, zero raw ASCII) */
+    .visual-cover {
       width: 100%;
       height: 100%;
       padding: 24px;
       display: flex;
       flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 22%, rgba(34,211,238,.22), transparent 48%),
+        radial-gradient(circle at 18% 75%, rgba(139,92,246,.28), transparent 55%),
+        #060919;
+    }
+    .visual-cover.pong-cover {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(34,211,238,.12), transparent 65%),
+        #03050d;
       justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: #93c5fd;
-      background: radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.35), #060913 75%);
+      align-items: center;
     }
+    .pong-court-art {
+      width: 82%;
+      height: 74%;
+      border-top: 3px solid rgba(255,255,255,.16);
+      border-bottom: 3px solid rgba(255,255,255,.16);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pong-court-art::after {
+      content: '';
+      position: absolute;
+      top: 6px; bottom: 6px; left: 50%;
+      border-left: 2px dashed rgba(255,255,255,.1);
+    }
+    .pong-p1 { position: absolute; left: 10px; top: 24%; width: 6px; height: 34%; background: #22d3ee; box-shadow: 0 0 14px #22d3ee; border-radius: 2px; }
+    .pong-p2 { position: absolute; right: 10px; top: 40%; width: 6px; height: 34%; background: #e946bd; box-shadow: 0 0 14px #e946bd; border-radius: 2px; }
+    .pong-ball { position: absolute; left: 58%; top: 46%; width: 8px; height: 8px; background: #facc15; box-shadow: 0 0 14px #facc15; border-radius: 2px; }
 
-    .arch-banner pre {
-      white-space: pre-wrap;
+    .cover-glyph {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 800;
+      letter-spacing: .04em;
+      color: #f4f7ff;
+      margin-bottom: 8px;
+    }
+    .cover-glyph span { color: var(--cyan); }
+    .cover-sub {
+      font-size: 12.5px;
+      color: #a9b5d2;
+      max-width: 90%;
       line-height: 1.5;
-      color: #cbd5e1;
+    }
+    .cover-ring {
+      position: absolute;
+      right: -36px; top: -36px;
+      width: 170px; height: 170px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.09);
+      pointer-events: none;
+    }
+    .cover-ring::after {
+      content: '';
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(34,211,238,.16);
     }
 
-    .arch-banner .hl-cyan { color: var(--accent-cyan); }
-    .arch-banner .hl-gold { color: var(--accent-gold); }
-    .arch-banner .hl-green { color: var(--accent-emerald); }
-
-    .card-body {
-      padding: 22px 24px;
+    .card-content {
+      padding: 24px;
       display: flex;
       flex-direction: column;
       flex: 1;
+      gap: 12px;
     }
-
-    .card-kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.73rem;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-
     .card-title {
-      font-size: 1.3rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 17px;
       font-weight: 700;
-      letter-spacing: -0.015em;
-      margin-bottom: 10px;
+      letter-spacing: .02em;
+      color: var(--text-strong);
+      line-height: 1.3;
     }
-
-    .card-desc {
-      font-size: 0.93rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
+    .card-copy {
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--text);
     }
-
-    .highlights {
-      list-style: none;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .highlights li {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      padding-left: 16px;
-      position: relative;
-    }
-
-    .highlights li::before {
-      content: '▹';
-      position: absolute;
-      left: 0;
-      color: var(--accent-cyan);
-    }
-
-    .card-footer {
+    .card-meta {
       margin-top: auto;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
-
     .card-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
 
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-    }
-
-    footer.site-footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0 48px;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    .footer-inner {
+    /* Filter Bar */
+    .filter-bar {
       display: flex;
+      justify-content: center;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .filter-chip {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.025);
+      color: var(--text-soft);
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-chip:hover { color: var(--text-strong); border-color: var(--border-hi); }
+    .filter-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--line-strong);
+      color: var(--text-strong);
+      box-shadow: 0 0 18px var(--glow);
     }
 
-    @media (max-width: 900px) {
+    /* Projects Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+    .glass-card.featured {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1.06fr 1fr;
+    }
+    .glass-card.featured .card-media {
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+      aspect-ratio: auto;
+      min-height: 290px;
+      height: 100%;
+    }
+
+    /* Tech Stack Cards (Playfinder .tech-grid) */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .tech-card {
+      position: relative;
+      padding: 26px;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--card), rgba(255,255,255,.025));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .25s, border-color .25s;
+    }
+    .tech-card:hover { transform: translateY(-5px); border-color: var(--border-hi); }
+    .tech-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      letter-spacing: .04em;
+      margin-bottom: 10px;
+      color: var(--text-strong);
+    }
+    .tech-copy {
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    /* CTA Wrap */
+    .cta-wrap {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 52px 40px;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--card), var(--card-soft));
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .cta-wrap p {
+      max-width: 540px;
+      margin: 0 auto 26px;
+      color: var(--text);
+      line-height: 1.78;
+      font-size: 15.5px;
+    }
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px) scale(.985);
+      transition: opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .reveal.d1 { transition-delay: .06s; }
+    .reveal.d2 { transition-delay: .12s; }
+    .reveal.d3 { transition-delay: .18s; }
+
+    /* Playfinder Footer */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      padding: 76px 24px 48px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(5,7,19,0) 0%, rgba(5,7,19,0.38) 100%);
+      backdrop-filter: blur(20px);
+    }
+    .footer-shell { max-width: 1180px; margin: 0 auto; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(2, 1fr);
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .footer-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      color: var(--text-strong);
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+    .footer-logo span { color: var(--purple); }
+    .footer-brand-col p {
+      font-size: 14px;
+      line-height: 1.68;
+      color: var(--text-soft);
+      max-width: 310px;
+    }
+    .footer-col-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 20px;
+    }
+    .footer-links { display: flex; flex-direction: column; gap: 12px; }
+    .footer-link {
+      font-size: 14px;
+      color: var(--text);
+      transition: color .2s, transform .2s;
+    }
+    .footer-link:hover { color: var(--text-strong); transform: translateX(4px); }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .footer-copy {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: .1em;
+      color: var(--text-soft);
+    }
+    .footer-disclaimer {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .footer-socials { display: flex; gap: 16px; align-items: center; }
+    .footer-social-link { color: var(--text-soft); transition: color .2s, transform .2s; }
+    .footer-social-link:hover { color: var(--purple); transform: translateY(-2px); }
+
+    /* Responsive */
+    @media (max-width: 1040px) {
+      .hero-shell { grid-template-columns: 1fr; }
+      .hero-stage { min-height: 540px; }
+      .arcade-grid { grid-template-columns: 1fr; }
       .projects-grid { grid-template-columns: 1fr; }
-      .project-card.featured-wide {
-        grid-column: span 1;
-        grid-template-columns: 1fr;
+      .glass-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+      .glass-card.featured .card-media { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 9; min-height: unset; }
+      .tech-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .header-shell { position: relative; min-height: 64px; padding: 10px 16px; }
+      .header-nav {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 16px;
+        z-index: 60;
+        width: min(300px, calc(100vw - 32px));
+        padding: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: var(--panel-strong);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(20px);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transform: translateY(-8px) scale(.98);
+        transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
       }
-      .project-card.featured-wide .media-wrap {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        aspect-ratio: 16 / 9;
-        min-height: unset;
+      .site-header.nav-open .header-nav {
+        opacity: 1; visibility: visible; pointer-events: auto;
+        transform: translateY(0) scale(1);
       }
-      .nav-links { display: none; }
+      .header-link {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 40px; padding: 8px 12px;
+        border: 1px solid var(--border); border-radius: 14px;
+        background: rgba(255,255,255,.03); text-align: center;
+      }
+      .mobile-menu-toggle {
+        display: inline-grid; place-items: center; gap: 4px;
+        width: 42px; height: 42px;
+        border: 1px solid var(--border); border-radius: 999px;
+        background: var(--card); color: var(--text-strong); cursor: pointer;
+      }
+      .mobile-menu-toggle span { display: block; width: 16px; height: 2px; border-radius: 999px; background: currentColor; }
+      .header-account small { display: none; }
+    }
+    @media (max-width: 720px) {
+      .ambient, .hero-glow, .orbit { display: none !important; }
+      .hero { padding: 96px 16px 52px; }
+      .hero-stage { min-height: auto; display: grid; gap: 14px; }
+      .stage-card {
+        position: relative !important;
+        top: auto !important; right: auto !important; left: auto !important; bottom: auto !important;
+        width: auto !important; animation: none !important;
+      }
+      .tech-grid { grid-template-columns: 1fr; }
+      section.content-section { padding: 60px 16px; }
+      .section-title, .section-sub { text-align: left; }
+      .section-kicker { justify-content: flex-start; }
+      .section-kicker::before { display: none; }
+      .filter-bar { justify-content: flex-start; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+      .footer-brand-col p { margin: 0 auto; }
+      .footer-links { align-items: center; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .cta-wrap { padding: 34px 22px; text-align: left; }
+      .cta-actions { justify-content: flex-start; }
     }
   </style>
 </head>
 <body>
+  <canvas id="stars-bg"></canvas>
+  <div class="ambient a1"></div>
+  <div class="ambient a2"></div>
+  <div class="ambient a3"></div>
 
-  <header class="nav">
-    <div class="container nav-inner">
-      <a href="#" class="brand">
-        <span>Sebastian Paris</span>
-        <span class="brand-badge">SEBINY LABS</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#work">Projects</a>
-        <a href="#stack">Tech Stack</a>
-        <a href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="mailto:sebinylabs@gmail.com">Contact</a>
+  <header class="site-header" id="site-header">
+    <div class="header-shell">
+      <a class="header-brand" href="#"><span>Sebiny</span> Labs</a>
+      <nav class="header-nav" id="header-nav">
+        <a class="header-link active" href="#arcade">Arcade</a>
+        <a class="header-link" href="#projects">Projects</a>
+        <a class="header-link" href="#stack">Stack</a>
+        <a class="header-link" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder</a>
+        <a class="header-link" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio</a>
+        <a class="header-link" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
       </nav>
+      <div class="header-actions">
+        <a class="header-account" href="https://github.com/sebiny12p" target="_blank" rel="noopener">
+          <div>
+            <strong>Sebastian Paris</strong>
+            <small>@sebiny12p &middot; Bucharest / Lyon</small>
+          </div>
+        </a>
+        <div class="theme-selector-wrap">
+          <button class="pf-theme-toggle" type="button" onclick="portalToggleThemeDropdown(event)" aria-label="Theme selector">
+            <svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M18.364 5.636l-1.06 1.06M21 12h-1.5M18.364 18.364l-1.06-1.06M12 19.5V21M7.757 17.303l-1.06 1.06M4.5 12H3M7.757 6.697l-1.06-1.06"/><circle cx="12" cy="12" r="4"/></svg>
+            <svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+          </button>
+          <div id="theme-dropdown" class="theme-dropdown">
+            <div class="theme-dropdown-label">Color theme</div>
+            <button class="theme-option active" data-theme-id="default" onclick="portalSetColorTheme('default')"><span class="theme-swatch theme-swatch-default"></span>Cosmic</button>
+            <button class="theme-option" data-theme-id="neon" onclick="portalSetColorTheme('neon')"><span class="theme-swatch theme-swatch-neon"></span>Neon</button>
+            <button class="theme-option" data-theme-id="ocean" onclick="portalSetColorTheme('ocean')"><span class="theme-swatch theme-swatch-ocean"></span>Ocean</button>
+            <button class="theme-option" data-theme-id="nature" onclick="portalSetColorTheme('nature')"><span class="theme-swatch theme-swatch-nature"></span>Nature</button>
+            <button class="theme-option" data-theme-id="vulcanic" onclick="portalSetColorTheme('vulcanic')"><span class="theme-swatch theme-swatch-vulcanic"></span>Vulcanic</button>
+            <button class="theme-option" data-theme-id="lightning" onclick="portalSetColorTheme('lightning')"><span class="theme-swatch theme-swatch-lightning"></span>Lightning</button>
+            <div class="theme-divider"></div>
+            <div class="theme-mode-row">
+              <span class="theme-mode-label">Light mode</span>
+              <button class="theme-mode-toggle" type="button" onclick="portalToggleTheme()" aria-label="Toggle light/dark"></button>
+            </div>
+          </div>
+        </div>
+        <button class="mobile-menu-toggle" id="mobile-menu-btn" type="button" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>B.Sc. Computer Engineering @ Politehnica Bucharest &middot; Erasmus+ / INRIA Research</span>
-      </div>
-      <h1 class="hero-title">
-        Building <span class="grad">real-time C++20 games, robotics simulations,</span> and high-concurrency systems.
-      </h1>
-      <p class="hero-sub">
-        Hi, I'm <strong>Sebastian Paris</strong> (<code>@sebiny12p</code>). I'm a 2nd-year Computer Engineering student and indie developer under <strong>Sebiny Labs</strong> — shipping commercial games on Steam, researching heterogeneous drone swarms at <strong>INSA Lyon / INRIA</strong>, and engineering deterministic engines from bare-metal Assembly to OpenGL ES &amp; PostgreSQL 17.
-      </p>
-
-      <div class="cta-row">
-        <a class="btn btn-emerald" href="#work" id="cta-play-engines">&#9654; Play 3 Custom Engines in Browser</a>
-        <a class="btn btn-primary" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub (@sebiny12p)</a>
-        <a class="btn btn-gold" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio on Steam</a>
-        <a class="btn" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder.club</a>
-        <a class="btn" href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <div class="metric-val" style="color: var(--accent-gold);">Steam &amp; itch.io</div>
-          <div class="metric-lbl">Shipped commercial Unity platformer (<em>Sebio</em>) on Windows &amp; Android</div>
+  <section class="hero">
+    <div class="hero-shell">
+      <div class="reveal is-visible">
+        <div class="eyebrow">Politehnica Bucharest &middot; INSA Lyon / INRIA</div>
+        <h1 class="hero-title">Systems, 3D engines, and <em>playable worlds</em>.</h1>
+        <p class="hero-sub">
+          I'm <strong>Sebastian Paris</strong>, a Computer Engineering student and indie developer behind <strong>Sebiny Labs</strong>. I ship commercial games on Steam, research heterogeneous drone swarms at INRIA, and build real-time C++20 engines and web platforms.
+        </p>
+        <div class="hero-actions">
+          <a href="#arcade" class="hero-cta">Open Browser Arcade</a>
+          <a href="#projects" class="ghost-btn">Browse All Projects</a>
         </div>
-        <div class="metric-card">
-          <div class="metric-val" style="color: var(--accent-cyan);">INRIA / INSA Lyon</div>
-          <div class="metric-lbl">C++20 3D aerodynamic downwash &amp; HIL drone swarm research bridge</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val" style="color: var(--accent-emerald);">120 Hz &middot; 0 Alloc</div>
-          <div class="metric-lbl">Deterministic C++20 / Raylib / GLSL engines for Windows, Android NDK &amp; Web</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val" style="color: var(--accent-violet);">100-Thread ACID</div>
-          <div class="metric-lbl">Deadlock-free PostgreSQL 17 orderbook &amp; double-entry ledger</div>
+        <div class="hero-stats">
+          <a class="stat-chip" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio on Steam</a>
+          <a class="stat-chip" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder.club</a>
+          <span class="stat-chip">INRIA Swarm Robotics</span>
+          <span class="stat-chip">C++20 &middot; WebGL &middot; Android</span>
         </div>
       </div>
-    </section>
 
-    <section id="stack" class="stack-section">
-      <div class="stack-bar">
-        <div class="stack-group">
-          <h3>// Game Dev, Graphics &amp; Robotics</h3>
-          <div class="tag-list">
-            <span class="tag">C++20</span>
-            <span class="tag">C#</span>
-            <span class="tag">Unity 2D/3D</span>
-            <span class="tag">Raylib 5.0</span>
-            <span class="tag">OpenGL / ES 2.0</span>
-            <span class="tag">GLSL Shaders</span>
-            <span class="tag">Android NDK</span>
-            <span class="tag">CMake / Ninja</span>
-            <span class="tag">MAVLink / PX4</span>
-            <span class="tag">cflib</span>
+      <div class="hero-stage" id="hero-stage">
+        <div class="hero-glow"></div>
+        <div class="orbit o1"></div>
+        <div class="orbit o2"></div>
+        <div class="orbit o3"></div>
+
+        <div class="stage-card sync reveal is-visible d1" data-lift="14">
+          <div class="overline">Current Telemetry</div>
+          <div class="sync-grid">
+            <div class="sync-row"><span>Research</span><strong>INSA Lyon / INRIA</strong></div>
+            <div class="sync-row"><span>Shipped on Steam</span><strong>Sebio (PC + Android)</strong></div>
+            <div class="sync-row"><span>Browser Builds</span><span style="display:flex;align-items:center;gap:8px"><i class="sync-dot"></i><strong>3 Live</strong></span></div>
           </div>
         </div>
-        <div class="stack-group">
-          <h3>// Systems &amp; Databases</h3>
-          <div class="tag-list">
-            <span class="tag">PostgreSQL 17</span>
-            <span class="tag">PL/pgSQL</span>
-            <span class="tag">32-bit RISC Assembly</span>
-            <span class="tag">Python</span>
-            <span class="tag">FastAPI</span>
-            <span class="tag">SQLite (WAL)</span>
-            <span class="tag">Docker</span>
-            <span class="tag">Java</span>
+
+        <div class="stage-card session reveal is-visible d2" data-lift="20">
+          <div class="overline">Quick Launch &middot; Runs in Browser</div>
+          <div class="launcher-tabs">
+            <button type="button" class="active" data-game="railfinity" onclick="selectHeroGame('railfinity')">Railfinity</button>
+            <button type="button" data-game="ghost" onclick="selectHeroGame('ghost')">Flappy Ghost</button>
+            <button type="button" data-game="pong" onclick="selectHeroGame('pong')">RISC Pong</button>
           </div>
+          <div class="session-note">
+            <div id="hero-game-pill" class="session-pill long">C++20 &middot; 3D WebGL</div>
+            <div id="hero-game-copy" class="session-copy">Procedural 5-rail 3D action shooter across 8 sectors with 6 Gadgetron weapons, Boss Dropships, and full mouse, keyboard, gamepad, and touch support.</div>
+          </div>
+          <a id="hero-game-link" class="session-link" href="play/railfinity/" target="_blank" rel="noopener">Launch Railfinity</a>
         </div>
-        <div class="stack-group">
-          <h3>// Web &amp; Production</h3>
-          <div class="tag-list">
-            <span class="tag">Svelte</span>
-            <span class="tag">Node.js</span>
-            <span class="tag">Express.js</span>
-            <span class="tag">Server-Sent Events</span>
-            <span class="tag">Payload CMS</span>
-            <span class="tag">HTML5 / CSS3</span>
-            <span class="tag">Git / GitHub Actions</span>
+
+        <div class="stage-card quest reveal is-visible d3" data-lift="16">
+          <div class="quest-entry">
+            <div class="badge-row">
+              <span class="pill">Live Platform</span>
+              <span class="pill">9 Storefronts</span>
+              <span class="pill">SSE Arcade</span>
+            </div>
+            <div class="quest-title">Playfinder.club</div>
+            <div class="quest-copy">Unifies Steam, PlayStation, Xbox, Epic, and GOG libraries, weighs session length and mood, and launches one clear pick alongside live multiplayer mini-games.</div>
+            <div class="quest-meta-row">
+              <span class="quest-meta-chip">20k+ Catalog</span>
+              <span class="quest-meta-chip">Wardle PvP</span>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="work">
-      <div class="section-header">
-        <h2>Selected Engineering &amp; Game Work</h2>
-        <div class="filters" role="tablist" aria-label="Project category filter">
-          <button class="filter-btn active" data-filter="all">All (9)</button>
-          <button class="filter-btn" data-filter="playable">&#9654; Browser-Playable (3)</button>
-          <button class="filter-btn" data-filter="games">Games &amp; Graphics (5)</button>
-          <button class="filter-btn" data-filter="systems">Robotics &amp; Systems (2)</button>
-          <button class="filter-btn" data-filter="web">Web &amp; Production (2)</button>
-        </div>
+  <section id="arcade" class="content-section" style="background: rgba(0, 0, 0, 0.06);">
+    <div class="container">
+      <div class="section-kicker reveal">Instant Launch</div>
+      <h2 class="section-title reveal d1">Playable right in your browser</h2>
+      <p class="section-sub reveal d2">Three custom-built games compiled to WebAssembly and JavaScript — playable immediately on desktop or mobile touchscreens with zero install.</p>
+
+      <div class="arcade-grid">
+        <article class="glass-card reveal">
+          <div class="card-media">
+            <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity 3D Gameplay" loading="eager" />
+            <span class="media-badge">C++20 &middot; 3D WebGL</span>
+          </div>
+          <div class="card-content">
+            <h3 class="card-title">Ratchet &amp; Clank: Railfinity</h3>
+            <p class="card-copy">5-lane 3D grindrail shooter with 6 upgradeable weapons, 4 Boss Dropships, daily mutators, and an interactive 3D Wardrobe.</p>
+            <div class="card-meta">
+              <div class="card-actions">
+                <a class="hero-cta btn-sm" href="play/railfinity/" target="_blank" rel="noopener">Play Now</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0" target="_blank" rel="noopener">PC / APK</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card reveal d1">
+          <div class="card-media">
+            <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost Gameplay" loading="eager" />
+            <span class="media-badge">C++20 &middot; 120 Hz</span>
+          </div>
+          <div class="card-content">
+            <h3 class="card-title">Destiny: The Flappy Ghost</h3>
+            <p class="card-copy">Arcade flyer across 8 Destiny biomes featuring Patrol and Nightfall Strike modes, 6 Light &amp; Dark subclasses, drones, and raid bosses.</p>
+            <div class="card-meta">
+              <div class="card-actions">
+                <a class="hero-cta btn-sm" href="play/flappy-ghost/" target="_blank" rel="noopener">Play Now</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0" target="_blank" rel="noopener">PC / APK</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card reveal d2">
+          <div class="card-media">
+            <div class="visual-cover pong-cover">
+              <div class="pong-court-art">
+                <div class="pong-p1"></div>
+                <div class="pong-ball"></div>
+                <div class="pong-p2"></div>
+              </div>
+            </div>
+            <span class="media-badge">32-Bit RISC ISA</span>
+          </div>
+          <div class="card-content">
+            <h3 class="card-title">The Assembly of Pongs</h3>
+            <p class="card-copy">Handwritten 32-bit SCAT RISC Assembly running inside a live Von Neumann CPU &amp; 80&times;60 MMIO VRAM emulator with register inspection.</p>
+            <div class="card-meta">
+              <div class="card-actions">
+                <a class="hero-cta btn-sm" href="play/assembly-pong/" target="_blank" rel="noopener">Run Emulator</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">pong.asm</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="content-section">
+    <div class="container">
+      <div class="section-kicker reveal">Portfolio</div>
+      <h2 class="section-title reveal d1">Selected projects &amp; research</h2>
+      <p class="section-sub reveal d2">From commercial Steam releases and swarm robotics to high-concurrency database engines and production web apps.</p>
+
+      <div class="filter-bar reveal d2" role="tablist" aria-label="Filter projects">
+        <button class="filter-chip active" type="button" data-filter="all">All (9)</button>
+        <button class="filter-chip" type="button" data-filter="games">Games &amp; Engines (5)</button>
+        <button class="filter-chip" type="button" data-filter="systems">Robotics &amp; Systems (2)</button>
+        <button class="filter-chip" type="button" data-filter="web">Web Platforms (2)</button>
       </div>
 
       <div class="projects-grid">
-
-        <!-- 1. INRIA Drone Swarm (Featured Wide) -->
-        <article class="project-card featured-wide" data-cat="systems">
-          <div class="media-wrap">
-            <img src="assets/drone_swarm.gif" alt="Heterogeneous Drone Swarm 3D Simulation at INRIA" loading="eager" />
-            <span class="media-pill">RESEARCH &middot; INSA LYON / INRIA</span>
+        <!-- 1. INRIA Drone Swarm -->
+        <article class="glass-card featured reveal" data-cat="systems">
+          <div class="card-media">
+            <img src="assets/drone_swarm.gif" alt="Heterogeneous Drone Swarm 3D Simulation at INRIA" loading="lazy" />
+            <span class="media-badge">INSA Lyon &middot; INRIA</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Robotics &amp; Real-Time 3D Simulation</div>
-            <h3 class="card-title">Heterogeneous Drone Swarm Flocking &amp; Airflow Constraints</h3>
-            <p class="card-desc">
-              Erasmus+ research project at <strong>INSA Lyon</strong> &amp; <strong>INRIA</strong> modeling 3D aerodynamic downwash cylinders across heterogeneous quadrotors (DIONE 2 kg, Crazyflie Bolt 200 g, Crazyflie 27 g) with a real-time Hardware-in-the-Loop (HIL) flight bridge.
+          <div class="card-content">
+            <div class="overline">Swarm Robotics &amp; Real-Time 3D Simulation</div>
+            <h3 class="card-title">Heterogeneous Drone Swarm &amp; Airflow Constraints</h3>
+            <p class="card-copy">
+              Erasmus+ research project at INSA Lyon and INRIA modeling 3D aerodynamic downwash wakes across mixed quadrotor fleets (2 kg DIONE heavy lifters alongside 27 g Crazyflie nano-drones), paired with a live Hardware-in-the-Loop flight bridge over cflib and MAVLink/PX4.
             </p>
-            <ul class="highlights">
-              <li>Models asymmetric vertical wake turbulence so lightweight nano-drones avoid destabilizing downwash cones beneath heavy lifters.</li>
-              <li>Translates simulated 3D flocking velocity fields into live <code>cflib</code> and <code>MAVLink/PX4</code> setpoints under cage geofence watchdogs.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">C++20</span><span class="tag">Raylib 3D</span><span class="tag">Python</span><span class="tag">cflib</span><span class="tag">MAVLink / PX4</span><span class="tag">Aerodynamics</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">C++20</span>
+                <span class="pill">Raylib 3D</span>
+                <span class="pill">Python</span>
+                <span class="pill">MAVLink / PX4</span>
+                <span class="pill">cflib</span>
               </div>
               <div class="card-actions">
-                <span class="btn btn-sm" style="opacity:0.75; cursor:default;">Confidential Research Codebase</span>
+                <span class="ghost-btn btn-sm" style="opacity:.7;cursor:default;">Active Research Codebase</span>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 2. Sebio Commercial Steam Release (Featured Wide) -->
-        <article class="project-card featured-wide" data-cat="games">
-          <div class="media-wrap">
-            <a href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener" style="width:100%;height:100%;display:block;">
-              <img src="https://img.youtube.com/vi/CZwlIhsXjdo/maxresdefault.jpg" alt="Sebio Commercial Steam Game Trailer" loading="eager" />
+        <!-- 2. Sebio -->
+        <article class="glass-card featured reveal" data-cat="games">
+          <div class="card-media">
+            <a href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener" style="display:block;width:100%;height:100%;">
+              <img src="https://img.youtube.com/vi/CZwlIhsXjdo/maxresdefault.jpg" alt="Sebio Commercial Steam Release" loading="lazy" />
             </a>
-            <span class="media-pill">COMMERCIAL STEAM RELEASE</span>
+            <span class="media-badge">Commercial Release</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Shipped Indie Title &middot; Sole Developer</div>
+          <div class="card-content">
+            <div class="overline">Sole Developer &middot; Steam &amp; Android</div>
             <h3 class="card-title">Sebio — 2D Action Platformer</h3>
-            <p class="card-desc">
-              A full-length commercial 2D platformer built solo and published independently on <strong>Steam</strong> and <strong>itch.io</strong> under Sebiny Labs for Windows and Android.
+            <p class="card-copy">
+              Full-length commercial 2D action platformer built solo and published independently on Steam and itch.io under Sebiny Labs. Features nonlinear world exploration, two branching story routes, character customization, local co-op, Steamworks integration, and an Android port.
             </p>
-            <ul class="highlights">
-              <li>Precision encounter design, nonlinear world exploration, two branching story routes, character customization, and local co-op.</li>
-              <li>Managed the complete lifecycle solo: gameplay programming, level architecture, Steamworks SDK integration, trailer production, and Android port.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">Unity</span><span class="tag">C#</span><span class="tag">Steamworks</span><span class="tag">Windows</span><span class="tag">Android</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">Unity</span>
+                <span class="pill">C#</span>
+                <span class="pill">Steamworks</span>
+                <span class="pill">Windows</span>
+                <span class="pill">Android</span>
               </div>
               <div class="card-actions">
-                <a class="btn btn-sm btn-gold" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam Store</a>
-                <a class="btn btn-sm" href="https://sebastian12p.itch.io/sebio/" target="_blank" rel="noopener">itch.io</a>
-                <a class="btn btn-sm" href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener">Watch Trailer</a>
+                <a class="hero-cta btn-sm" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam Store</a>
+                <a class="ghost-btn btn-sm" href="https://sebastian12p.itch.io/sebio/" target="_blank" rel="noopener">itch.io</a>
+                <a class="ghost-btn btn-sm" href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener">Trailer</a>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 3. Ratchet & Clank: Railfinity -->
-        <article class="project-card" data-cat="games" data-playable="true">
-          <div class="media-wrap">
-            <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity 3D Gameplay" loading="lazy" />
-            <span class="media-pill">C++20 &middot; 3D ENGINE</span>
+        <!-- 3. Playfinder -->
+        <article class="glass-card reveal" data-cat="web">
+          <div class="card-media">
+            <div class="visual-cover">
+              <div class="cover-ring"></div>
+              <div class="overline" style="margin-bottom:6px;">9 Storefronts &middot; 20k+ Games</div>
+              <div class="cover-glyph"><span>Play</span>finder</div>
+              <div class="cover-sub">Cross-store library sync, session-time matching, and a real-time Server-Sent Events multiplayer arcade.</div>
+            </div>
+            <span class="media-badge">Live Web App</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Cross-Platform C++20 / OpenGL ES</div>
+          <div class="card-content">
+            <div class="overline">Full-Stack Web &amp; Real-Time Multiplayer</div>
+            <h3 class="card-title">Playfinder &amp; Wardle PvP</h3>
+            <p class="card-copy">
+              Connects Steam, PlayStation, Xbox, Epic, GOG, Nintendo, Battle.net, EA, and Ubisoft libraries into one deduplicated shelf, shapes recommendations around your time budget, and hosts live SSE arcade games including the open-source PvP word duel Wardle.
+            </p>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">Node.js</span>
+                <span class="pill">Express</span>
+                <span class="pill">SQLite</span>
+                <span class="pill">SSE</span>
+              </div>
+              <div class="card-actions">
+                <a class="hero-cta btn-sm" href="https://playfinder.club/" target="_blank" rel="noopener">Open Playfinder.club</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle Source</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Scrolls of Agora -->
+        <article class="glass-card reveal" data-cat="systems">
+          <div class="card-media">
+            <div class="visual-cover">
+              <div class="cover-ring"></div>
+              <div class="overline" style="margin-bottom:6px;">100-Thread Stress Verified</div>
+              <div class="cover-glyph">Scrolls of <span>Agora</span></div>
+              <div class="cover-sub">Deadlock-free PostgreSQL 17 orderbook, sealed-bid auctions, and strict zero-sum double-entry ledger.</div>
+            </div>
+            <span class="media-badge">PostgreSQL 17 &middot; ACID</span>
+          </div>
+          <div class="card-content">
+            <div class="overline">Database Architecture &amp; Concurrency</div>
+            <h3 class="card-title">Scrolls of Agora — Market &amp; Ledger</h3>
+            <p class="card-copy">
+              Multi-hub limit orderbook and double-entry financial ledger across 15 BCNF/3NF tables. Eliminates race-condition item duplication across 100 concurrent threads via deterministic row-lock ordering and traces wash-trading rings with recursive CTEs.
+            </p>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">PostgreSQL 17</span>
+                <span class="pill">PL/pgSQL</span>
+                <span class="pill">FastAPI</span>
+                <span class="pill">Python</span>
+              </div>
+              <div class="card-actions">
+                <a class="hero-cta btn-sm" href="https://github.com/sebiny12p/Scrolls-of-Agora" target="_blank" rel="noopener">Source &amp; Tests</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Railfinity -->
+        <article class="glass-card reveal" data-cat="games">
+          <div class="card-media">
+            <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity" loading="lazy" />
+            <span class="media-badge">C++20 &middot; OpenGL ES</span>
+          </div>
+          <div class="card-content">
+            <div class="overline">Windows &middot; Android NDK &middot; WebAssembly</div>
             <h3 class="card-title">Ratchet &amp; Clank: Railfinity 1.0</h3>
-            <p class="card-desc">
-              Procedural 3D grindrail action shooter across 8 shuffled galactic sectors with 6 upgradeable Gadgetron weapons, 4 Boss Dropships, 8 daily mutators, live radio dares, and a 3D Wardrobe Lab (Ratchet, Rivet, Clank &amp; Kit).
+            <p class="card-copy">
+              Built on a 120 Hz fixed-timestep C++20 engine with zero runtime heap allocations, custom 32-bit highp GLSL shaders for mobile depth precision, procedural facial lighting &amp; eye saccades, and a standalone CLI Android APK toolchain.
             </p>
-            <ul class="highlights">
-              <li><code>120 Hz</code> fixed-timestep physics accumulator &amp; zero runtime heap allocations (static object pools).</li>
-              <li>Custom 32-bit <code>highp</code> GLSL ES shaders solving mobile depth quantization + procedural 3-point facial lighting, corneal catchlights, blinking &amp; eye saccades.</li>
-              <li>Standalone command-line Android NDK + <code>aapt</code>/<code>d8</code>/<code>apksigner</code> APK build pipeline.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">C++20</span><span class="tag">Raylib 5.0</span><span class="tag">GLSL</span><span class="tag">Android NDK</span><span class="tag">CMake</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">C++20</span>
+                <span class="pill">Raylib 5.0</span>
+                <span class="pill">GLSL</span>
+                <span class="pill">Android NDK</span>
               </div>
-              <div class="card-actions" id="actions-railfinity">
-                <a class="btn btn-sm btn-emerald" href="play/railfinity/" target="_blank" rel="noopener">&#9654; Play in Browser (WASM)</a>
-                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0 (.zip / .apk)</a>
-                <a class="btn btn-sm" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
-                <a class="btn btn-sm" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity" target="_blank" rel="noopener">Source Code</a>
+              <div class="card-actions">
+                <a class="hero-cta btn-sm" href="play/railfinity/" target="_blank" rel="noopener">Play in Browser</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity" target="_blank" rel="noopener">GitHub</a>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 4. Destiny: The Flappy Ghost -->
-        <article class="project-card" data-cat="games" data-playable="true">
-          <div class="media-wrap">
-            <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost Gameplay" loading="lazy" />
-            <span class="media-pill">C++20 &middot; 120 HZ</span>
+        <!-- 6. Flappy Ghost -->
+        <article class="glass-card reveal" data-cat="games">
+          <div class="card-media">
+            <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost" loading="lazy" />
+            <span class="media-badge">C++20 &middot; PCG32</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Cross-Platform C++20 / Raylib 5.0</div>
+          <div class="card-content">
+            <div class="overline">Windows &middot; Android NDK &middot; WebAssembly</div>
             <h3 class="card-title">Destiny: The Flappy Ghost 1.0</h3>
-            <p class="card-desc">
-              High-precision arcade action flyer across 8 Destiny biomes featuring two distinct modes (<em>Vanguard Patrol</em> &amp; <em>Nightfall Strike</em>), 6 Light/Dark/Prismatic subclasses, 4 Combat Drones, and 8 Raid Bosses.
+            <p class="card-copy">
+              Precision arcade action flyer featuring 6 distinct subclass movement/blink mechanics (Void warp, Solar hover jet, Arc rail surge, Stasis bounce floor, Strand grapple, Prismatic step), seeded PCG32 runs, and pre-allocated object pools.
             </p>
-            <ul class="highlights">
-              <li>6 mechanically distinct Subclass Blinks (spatial warp, zero-G Solar cruise, flat lightning rail, Stasis freeze &amp; bounce rail, Strand grapple, 2-charge Prismatic step).</li>
-              <li>Deterministic <code>PCG32</code> seeded generation, 1,024-node zero-alloc particle pool, and native high-DPI multi-tier <code>Roboto</code> font rasterization.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">C++20</span><span class="tag">Raylib 5.0</span><span class="tag">PCG32</span><span class="tag">Android NDK</span><span class="tag">Miniaudio</span>
-              </div>
-              <div class="card-actions" id="actions-flappy-ghost">
-                <a class="btn btn-sm btn-emerald" href="play/flappy-ghost/" target="_blank" rel="noopener">&#9654; Play in Browser (WASM)</a>
-                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0 (.zip / .apk)</a>
-                <a class="btn btn-sm" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
-                <a class="btn btn-sm" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost" target="_blank" rel="noopener">Source Code</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 5. Scrolls of Agora -->
-        <article class="project-card" data-cat="systems">
-          <div class="media-wrap">
-            <div class="arch-banner">
-<pre><span class="hl-gold">-- Pessimistic Lock Ordering &amp; Zero-Sum Invariant</span>
-BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
-<span class="hl-cyan">SELECT</span> account_id, balance <span class="hl-cyan">FROM</span> ledger_accounts
-<span class="hl-cyan">WHERE</span> account_id <span class="hl-cyan">IN</span> (LEAST(:a,:b), GREATEST(:a,:b))
-<span class="hl-cyan">ORDER BY</span> account_id <span class="hl-cyan">FOR UPDATE</span>;
-<span class="hl-green">-- 100 concurrent threads &middot; 0 deadlocks &middot; &Sigma;&Delta; = 0</span></pre>
-            </div>
-            <span class="media-pill">POSTGRESQL 17 &middot; CONCURRENCY</span>
-          </div>
-          <div class="card-body">
-            <div class="card-kicker">Database Internals &amp; Transaction Engine</div>
-            <h3 class="card-title">Scrolls of Agora — Market &amp; Ledger Engine</h3>
-            <p class="card-desc">
-              Multi-hub partitioned orderbook, sealed-bid auction engine, and double-entry financial ledger across 15 BCNF/3NF relations engineered for high-contention concurrency.
-            </p>
-            <ul class="highlights">
-              <li>Eliminates race-condition item duplication across 100 concurrent worker threads via <code>SELECT ... FOR UPDATE</code> and deterministic PK lock ordering.</li>
-              <li>Enforces strict zero-sum balanced journal invariants and detects multi-hop wash-trading rings using cycle-safe <code>WITH RECURSIVE</code> CTEs.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">PostgreSQL 17</span><span class="tag">PL/pgSQL</span><span class="tag">FastAPI</span><span class="tag">Python</span><span class="tag">Docker</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">C++20</span>
+                <span class="pill">Raylib 5.0</span>
+                <span class="pill">Miniaudio</span>
+                <span class="pill">Android NDK</span>
               </div>
               <div class="card-actions">
-                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/Scrolls-of-Agora" target="_blank" rel="noopener">Source &amp; Benchmarks</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 6. Playfinder -->
-        <article class="project-card" data-cat="web">
-          <div class="media-wrap">
-            <div class="arch-banner">
-<pre><span class="hl-cyan">[Steam + Xbox + PSN + Epic + GOG + Nintendo]</span>
-        &#9474;  20,000+ Titles &middot; CIR Deduplication
-        &#9660;
-<span class="hl-gold">[Session-Shaping Recommendation Engine]</span>
-        &#9474;  Mood &times; Time Budget &times; Playtime Telemetry
-        &#9660;
-<span class="hl-green">[Live SSE Multiplayer Arcade + Wardle PvP]</span></pre>
-            </div>
-            <span class="media-pill">PRODUCTION WEB PLATFORM</span>
-          </div>
-          <div class="card-body">
-            <div class="card-kicker">Full-Stack Web &amp; Real-Time SSE</div>
-            <h3 class="card-title">Playfinder — Cross-Platform Library &amp; Arcade</h3>
-            <p class="card-desc">
-              Aggregates gaming libraries across 9 platforms (20k+ catalog), deduplicates cross-store ownership, and guides players to a single launch-ready pick alongside a real-time Server-Sent Events multiplayer arcade.
-            </p>
-            <ul class="highlights">
-              <li>Built Session-Shaping recommendation filters, real-time SSE mini-games, and progression economy; open-sourced the 2-player PvP word game <em>Wardle</em>.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">SQLite</span><span class="tag">SSE</span><span class="tag">JavaScript</span>
-              </div>
-              <div class="card-actions">
-                <a class="btn btn-sm btn-emerald" href="https://playfinder.club/" target="_blank" rel="noopener">Live Site (playfinder.club)</a>
-                <a class="btn btn-sm" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle Repo</a>
+                <a class="hero-cta btn-sm" href="play/flappy-ghost/" target="_blank" rel="noopener">Play in Browser</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost" target="_blank" rel="noopener">GitHub</a>
               </div>
             </div>
           </div>
         </article>
 
         <!-- 7. CIC CDEP -->
-        <article class="project-card" data-cat="web">
-          <div class="media-wrap">
-            <div class="arch-banner">
-<pre><span class="hl-gold">// Palace of the Parliament — Public Visitor Portal</span>
-<span class="hl-cyan">Stack:</span>  Svelte + Payload CMS + Responsive CSS
-<span class="hl-cyan">Client:</span> Chamber of Deputies of Romania (IT Dept)
-<span class="hl-green">Status:</span> Live in production @ cic.cdep.ro</pre>
+        <article class="glass-card reveal" data-cat="web">
+          <div class="card-media">
+            <div class="visual-cover">
+              <div class="cover-ring"></div>
+              <div class="overline" style="margin-bottom:6px;">Chamber of Deputies of Romania</div>
+              <div class="cover-glyph">CIC <span>CDEP</span></div>
+              <div class="cover-sub">Official public visitor &amp; tour booking portal for the Palace of the Parliament in Bucharest.</div>
             </div>
-            <span class="media-pill">PUBLIC SECTOR PRODUCTION</span>
+            <span class="media-badge">Public Sector</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Web Developer Intern &amp; Volunteer</div>
-            <h3 class="card-title">CIC CDEP — Chamber of Deputies Visitor Portal</h3>
-            <p class="card-desc">
-              Developed and maintained the redesigned public visitor and tour booking platform for the Romanian Chamber of Deputies alongside two teammates under PhD faculty coordination.
+          <div class="card-content">
+            <div class="overline">Web Developer Intern &amp; Volunteer</div>
+            <h3 class="card-title">CIC CDEP — Visitor Booking Platform</h3>
+            <p class="card-copy">
+              Redesigned and maintained the public tour reservation portal for the Romanian Chamber of Deputies alongside two teammates under faculty coordination, shipping Svelte UI components backed by Payload CMS.
             </p>
-            <ul class="highlights">
-              <li>Shipped production Svelte front-end components backed by Payload CMS serving national &amp; international visitors.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">Svelte</span><span class="tag">Payload CMS</span><span class="tag">HTML5 / CSS</span><span class="tag">JavaScript</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">Svelte</span>
+                <span class="pill">Payload CMS</span>
+                <span class="pill">JavaScript</span>
+                <span class="pill">CSS</span>
               </div>
               <div class="card-actions">
-                <a class="btn btn-sm btn-emerald" href="https://cic.cdep.ro/" target="_blank" rel="noopener">Visit cic.cdep.ro</a>
+                <a class="hero-cta btn-sm" href="https://cic.cdep.ro/" target="_blank" rel="noopener">Visit cic.cdep.ro</a>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 8. The Assembly of Pongs -->
-        <article class="project-card" data-cat="games" data-playable="true">
-          <div class="media-wrap">
-            <div class="arch-banner">
-<pre><span class="hl-gold">; 934 Lines of Pure 32-Bit RISC Assembly (SCAT)</span>
-<span class="hl-cyan">POLL_MMIO:</span>  LD   R4, [KBD_STATUS]
-            AND  R4, R4, #1
-            BEQ  RENDER_DELTA_VRAM   <span class="hl-green">; 80x60 @ 60 FPS</span>
-            LD   R5, [KBD_DATA]      <span class="hl-green">; 0 flicker</span></pre>
+        <!-- 8. Assembly of Pongs -->
+        <article class="glass-card reveal" data-cat="games">
+          <div class="card-media">
+            <div class="visual-cover pong-cover">
+              <div class="pong-court-art">
+                <div class="pong-p1"></div>
+                <div class="pong-ball"></div>
+                <div class="pong-p2"></div>
+              </div>
             </div>
-            <span class="media-pill">BARE-METAL ASSEMBLY</span>
+            <span class="media-badge">Bare-Metal RISC</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Computer Architecture &amp; Low-Level</div>
+          <div class="card-content">
+            <div class="overline">Computer Architecture</div>
             <h3 class="card-title">The Assembly of Pongs</h3>
-            <p class="card-desc">
-              Retro arcade Pong engineered from scratch in 934 lines of handwritten 32-bit RISC Assembly with zero OS or library abstractions.
+            <p class="card-copy">
+              Arcade Pong written from scratch in ~1,000 lines of 32-bit SCAT RISC Assembly with zero OS or library calls: direct MMIO input polling, flicker-free delta VRAM rendering, spin deflection, and 4 AI tiers including ballistic wall-bounce prediction.
             </p>
-            <ul class="highlights">
-              <li>Hardware memory-mapped I/O (MMIO) polling, <code>80&times;60</code> VRAM delta-dirty-rect rendering at flicker-free 60 FPS, spin deflection physics, and 4-tier AI.</li>
-            </ul>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">32-bit RISC Assembly</span><span class="tag">MMIO</span><span class="tag">VRAM Framebuffer</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">32-Bit RISC Assembly</span>
+                <span class="pill">MMIO</span>
+                <span class="pill">Python Simulator</span>
               </div>
               <div class="card-actions">
-                <a class="btn btn-sm btn-emerald" href="play/assembly-pong/" target="_blank" rel="noopener">&#9654; Run 32-Bit RISC CPU (Browser)</a>
-                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">Source Code (pong.asm)</a>
+                <a class="hero-cta btn-sm" href="play/assembly-pong/" target="_blank" rel="noopener">Run in Browser</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">Source Code</a>
               </div>
             </div>
           </div>
         </article>
 
         <!-- 9. The Harvest Effect -->
-        <article class="project-card" data-cat="games">
-          <div class="media-wrap">
-            <div class="arch-banner">
-<pre><span class="hl-cyan">Domain&lt;T extends Crop&gt;</span> &#9472;&#9472;&gt; <span class="hl-gold">Swing GUI + CLI Dual View</span>
-  &#9500;&#9472; Polymorphic Bio-Crops &amp; Planetary Weather
-  &#9500;&#9472; Save State Serialization &amp; Custom Exceptions
-  &#9492;&#9472; <span class="hl-green">Automated Integration Test Suite</span></pre>
+        <article class="glass-card reveal" data-cat="games">
+          <div class="card-media">
+            <div class="visual-cover">
+              <div class="cover-ring"></div>
+              <div class="overline" style="margin-bottom:6px;">613 Automated Test Assertions</div>
+              <div class="cover-glyph">Harvest <span>Effect</span></div>
+              <div class="cover-sub">Turn-based galactic simulation with dual Java Swing &amp; CLI interfaces and generic cargo architecture.</div>
             </div>
-            <span class="media-pill">JAVA OOP &amp; TESTING</span>
+            <span class="media-badge">Java OOP</span>
           </div>
-          <div class="card-body">
-            <div class="card-kicker">Object-Oriented Architecture</div>
+          <div class="card-content">
+            <div class="overline">Object-Oriented Design &amp; CI</div>
             <h3 class="card-title">The Harvest Effect</h3>
-            <p class="card-desc">
-              Turn-based cosmic farming simulation featuring dual Java Swing and CLI front-ends over a clean generic domain model with persistence and automated integration tests.
+            <p class="card-copy">
+              Cosmic strategy &amp; harvesting simulation pairing a Swing GUI and CLI over a clean generic domain model, custom checked exceptions, state persistence, and a 613-assertion integration test suite running in CI.
             </p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">Java</span><span class="tag">Swing</span><span class="tag">Generics</span><span class="tag">Integration Tests</span>
+            <div class="card-meta">
+              <div class="badge-row">
+                <span class="pill">Java</span>
+                <span class="pill">Swing</span>
+                <span class="pill">Generics</span>
+                <span class="pill">GitHub Actions</span>
               </div>
               <div class="card-actions">
-                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener">Source Code</a>
+                <a class="ghost-btn btn-sm" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener">Source Code</a>
               </div>
             </div>
           </div>
         </article>
-
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+
+  <section id="stack" class="content-section" style="background: rgba(0, 0, 0, 0.05);">
+    <div class="container">
+      <div class="section-kicker reveal">Capabilities</div>
+      <h2 class="section-title reveal d1">Engineering stack across layers</h2>
+      <p class="section-sub reveal d2">Comfortable moving from register-level assembly and OpenGL shaders up to transactional SQL and reactive web front-ends.</p>
+
+      <div class="tech-grid">
+        <div class="tech-card reveal">
+          <div class="tech-name">C++20 &amp; Graphics</div>
+          <div class="tech-copy">Fixed-timestep game loops, zero-allocation pools, Raylib 5.0, OpenGL / GLSL ES shaders, Emscripten WebAssembly, and standalone Android NDK builds.</div>
+          <div class="badge-row"><span class="pill">C++20</span><span class="pill">GLSL</span><span class="pill">WASM</span><span class="pill">CMake</span></div>
+        </div>
+        <div class="tech-card reveal d1">
+          <div class="tech-name">Robotics &amp; Flight</div>
+          <div class="tech-copy">3D aerodynamic wake modeling, flocking control laws, cage safety watchdogs, and Hardware-in-the-Loop bridges for Crazyflie and PX4 drones.</div>
+          <div class="badge-row"><span class="pill">Python</span><span class="pill">cflib</span><span class="pill">MAVLink</span><span class="pill">PX4</span></div>
+        </div>
+        <div class="tech-card reveal d2">
+          <div class="tech-name">Commercial Game Dev</div>
+          <div class="tech-copy">End-to-end indie production in Unity and C#: combat &amp; platforming feel, local co-op, Steamworks SDK builds, store pages, and Android shipping.</div>
+          <div class="badge-row"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Steamworks</span></div>
+        </div>
+        <div class="tech-card reveal">
+          <div class="tech-name">Databases &amp; Concurrency</div>
+          <div class="tech-copy">BCNF/3NF schema design, pessimistic row locking, deadlock prevention, recursive graph queries, and dual PostgreSQL 17 / SQLite WAL testing.</div>
+          <div class="badge-row"><span class="pill">PostgreSQL 17</span><span class="pill">PL/pgSQL</span><span class="pill">FastAPI</span></div>
+        </div>
+        <div class="tech-card reveal d1">
+          <div class="tech-name">Web &amp; Real-Time Apps</div>
+          <div class="tech-copy">Multi-platform OAuth/API aggregation, Server-Sent Events multiplayer rooms, Svelte &amp; Payload CMS portals, and Linux deployment.</div>
+          <div class="badge-row"><span class="pill">Node.js</span><span class="pill">Svelte</span><span class="pill">Express</span><span class="pill">SSE</span></div>
+        </div>
+        <div class="tech-card reveal d2">
+          <div class="tech-name">Architecture &amp; Tooling</div>
+          <div class="tech-copy">32-bit RISC ISA design, memory-mapped I/O, Java OOP domain modeling, Dockerized test environments, and automated GitHub Actions CI.</div>
+          <div class="badge-row"><span class="pill">RISC Assembly</span><span class="pill">Java</span><span class="pill">Docker</span><span class="pill">CI</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <div class="cta-wrap reveal">
+        <h2 class="section-title" style="margin-bottom:14px;">Let's build something ambitious.</h2>
+        <p>Open to software engineering, game programming, graphics, and robotics internships or collaborations in Bucharest, Lyon, or remote.</p>
+        <div class="cta-actions">
+          <a class="cta-btn" href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
+          <a class="ghost-btn" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="ghost-btn" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub (@sebiny12p)</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>&copy; Sebastian Paris &middot; <strong>Sebiny Labs</strong> &middot; Bucharest / Lyon</div>
-      <div style="display:flex; gap:18px;">
-        <a href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam</a>
-        <a href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
+    <div class="footer-shell">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="footer-logo" href="#"><span>Sebiny</span> Labs</a>
+          <p>Independent game studio and engineering portfolio of Sebastian Paris — real-time C++20 engines, swarm robotics, and web platforms.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Play &amp; Explore</div>
+          <div class="footer-links">
+            <a class="footer-link" href="play/railfinity/" target="_blank" rel="noopener">Railfinity 1.0 (WASM)</a>
+            <a class="footer-link" href="play/flappy-ghost/" target="_blank" rel="noopener">Flappy Ghost 1.0 (WASM)</a>
+            <a class="footer-link" href="play/assembly-pong/" target="_blank" rel="noopener">Assembly of Pongs (RISC)</a>
+            <a class="footer-link" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder.club</a>
+            <a class="footer-link" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio on Steam</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Connect</div>
+          <div class="footer-links">
+            <a class="footer-link" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub (@sebiny12p)</a>
+            <a class="footer-link" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="footer-link" href="https://sebastian12p.itch.io/sebio/" target="_blank" rel="noopener">itch.io</a>
+            <a class="footer-link" href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">&copy; 2026 Sebiny Labs &middot; Sebastian Paris</div>
+        <div class="footer-disclaimer">All third-party names and trademarks belong to their respective owners and are referenced strictly for non-commercial academic &amp; portfolio demonstration.</div>
+        <div class="footer-socials">
+          <a class="footer-social-link" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener" aria-label="Steam">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M11.979 0C5.678 0 .511 4.86.002 11.027l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.029 4.524 4.524s-2.03 4.524-4.524 4.524h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.455 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.662 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.252 0-2.265-1.014-2.265-2.265z"/></svg>
+          </a>
+          <a class="footer-social-link" href="https://github.com/sebiny12p" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </a>
+          <a class="footer-social-link" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+          </a>
+        </div>
       </div>
     </div>
   </footer>
 
   <script>
-    function applyFilter(f) {
-      document.querySelectorAll('.filter-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.filter === f);
-      });
-      document.querySelectorAll('.project-card').forEach(card => {
-        const match = (f === 'all') ||
-                      (f === 'playable' && card.dataset.playable === 'true') ||
-                      (card.dataset.cat === f);
-        card.classList.toggle('hidden', !match);
-      });
+    // Sebiny Labs / Playfinder Dynamic Emblem Favicon
+    function portalUpdateFavicon(colorTheme, mode) {
+      const svgTemplate = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 199 201"><g transform="translate(0,201) scale(0.05,-0.05)" fill="THEME_COLOR"><path d="M1783 3628 c-82 -70 -164 -204 -189 -308 -8 -30 -37 -61 -75 -78 -48 -21 -57 -32 -36 -46 20 -13 16 -16 -13 -8 -25 7 -81 -13 -148 -53 -60 -36 -141 -84 -180 -108 -39 -23 -105 -72 -147 -109 -41 -36 -83 -71 -93 -77 -32 -21 -122 -166 -123 -199 -1 -81 -158 -272 -274 -332 -63 -33 -125 -81 -137 -107 -13 -25 -33 -56 -46 -69 -32 -32 -27 -81 13 -126 19 -22 38 -53 41 -69 12 -51 109 -138 268 -240 150 -97 189 -116 169 -83 -6 9 14 15 43 15 30 -1 54 -12 54 -24 0 -13 6 -30 14 -37 7 -8 9 -25 4 -38 -12 -32 157 -112 238 -112 110 0 194 -90 194 -208 0 -123 41 -208 151 -310 58 -56 83 -93 75 -115 -9 -25 -3 -29 29 -18 52 16 83 -27 37 -53 -18 -10 -28 -27 -21 -37 6 -11 3 -19 -7 -19 -24 0 135 -178 182 -203 67 -36 274 142 247 213 -7 18 -1 24 16 18 27 -11 71 85 71 155 0 23 14 37 38 37 92 0 242 202 242 325 0 70 117 160 265 203 266 77 735 465 735 608 0 116 -211 396 -284 377 -20 -5 -31 -2 -25 8 18 30 -74 64 -144 52 -76 -12 -91 27 -38 98 75 99 10 260 -162 402 -102 84 -247 178 -247 160 0 -6 -46 38 -102 98 -57 59 -129 119 -160 133 -43 19 -66 51 -89 120 -72 216 -241 288 -386 164z"/></g></svg>`;
+      const THEME_COLORS = {
+        default: { dark: '#8b5cf6', light: '#7c3aed' },
+        neon: { dark: '#e946bd', light: '#c026a3' },
+        ocean: { dark: '#38bdf8', light: '#0284c7' },
+        nature: { dark: '#4ade80', light: '#16a34a' },
+        vulcanic: { dark: '#ff3e3e', light: '#c81e1e' },
+        lightning: { dark: '#facc15', light: '#ca8a04' }
+      };
+      const tc = THEME_COLORS[colorTheme] || THEME_COLORS.default;
+      const fill = mode === 'light' ? tc.light : tc.dark;
+      let link = document.getElementById('dynamic-favicon');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/svg+xml';
+        link.id = 'dynamic-favicon';
+        document.head.appendChild(link);
+      }
+      link.href = 'data:image/svg+xml;utf8,' + encodeURIComponent(svgTemplate.replace('THEME_COLOR', fill));
     }
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+
+    // Theme Switcher Logic (Authentic Playfinder)
+    function syncThemeUI() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'default';
+      const mode = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+      document.querySelectorAll('.theme-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeId === cur);
+      });
+      portalUpdateFavicon(cur, mode);
+      if (window.__rebuildStars) window.__rebuildStars();
+    }
+
+    function portalToggleThemeDropdown(e) {
+      e.stopPropagation();
+      document.getElementById('theme-dropdown').classList.toggle('open');
+    }
+
+    function portalSetColorTheme(id) {
+      document.documentElement.setAttribute('data-theme', id);
+      localStorage.setItem('pf-color-theme', id);
+      syncThemeUI();
+    }
+
+    function portalToggleTheme() {
+      const isLight = !document.documentElement.classList.contains('light');
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      localStorage.setItem('pf-mode', isLight ? 'light' : 'dark');
+      syncThemeUI();
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('theme-dropdown');
+      if (dd && !e.target.closest('.theme-selector-wrap')) dd.classList.remove('open');
     });
-    const playCta = document.getElementById('cta-play-engines');
-    if (playCta) {
-      playCta.addEventListener('click', () => applyFilter('playable'));
+
+    // Mobile Nav
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const siteHeader = document.getElementById('site-header');
+    if (mobileBtn && siteHeader) {
+      mobileBtn.addEventListener('click', () => siteHeader.classList.toggle('nav-open'));
+      document.querySelectorAll('.header-link').forEach(l => {
+        l.addEventListener('click', () => siteHeader.classList.remove('nav-open'));
+      });
     }
+
+    // Hero Stage Quick-Launcher
+    const HERO_GAMES = {
+      railfinity: {
+        pill: 'C++20 · 3D WebGL',
+        tone: 'long',
+        copy: 'Procedural 5-rail 3D action shooter across 8 sectors with 6 Gadgetron weapons, Boss Dropships, and full mouse, keyboard, gamepad, and touch support.',
+        href: 'play/railfinity/',
+        cta: 'Launch Railfinity'
+      },
+      ghost: {
+        pill: 'C++20 · 120 Hz',
+        tone: 'normal',
+        copy: 'Arcade flyer across 8 Destiny biomes with Patrol & Nightfall Strike modes, 6 Light & Dark subclasses, combat drones, and raid bosses.',
+        href: 'play/flappy-ghost/',
+        cta: 'Launch Flappy Ghost'
+      },
+      pong: {
+        pill: '32-Bit RISC ISA',
+        tone: 'short',
+        copy: 'Handwritten 32-bit SCAT RISC Assembly executing live in a cycle-paced CPU & 80×60 MMIO VRAM emulator with direct touch paddle control.',
+        href: 'play/assembly-pong/',
+        cta: 'Launch RISC Emulator'
+      }
+    };
+
+    function selectHeroGame(key) {
+      const g = HERO_GAMES[key] || HERO_GAMES.railfinity;
+      document.querySelectorAll('.launcher-tabs button').forEach(b => {
+        b.classList.toggle('active', b.dataset.game === key);
+      });
+      const pill = document.getElementById('hero-game-pill');
+      pill.textContent = g.pill;
+      pill.className = 'session-pill ' + g.tone;
+      document.getElementById('hero-game-copy').textContent = g.copy;
+      const link = document.getElementById('hero-game-link');
+      link.href = g.href;
+      link.textContent = g.cta;
+    }
+
+    // Project Category Filter
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+        document.querySelectorAll('#projects .glass-card').forEach(card => {
+          const show = (f === 'all') || (card.dataset.cat === f);
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+
+    // Playfinder Starfield Canvas
+    (function() {
+      const canvas = document.getElementById('stars-bg');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      function getHues() {
+        const s = getComputedStyle(document.documentElement);
+        return {
+          h1: parseInt(s.getPropertyValue('--star-hue')) || 265,
+          h2: parseInt(s.getPropertyValue('--star-hue-alt')) || 193
+        };
+      }
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(260, Math.floor((canvas.width * canvas.height) / 6500));
+        const { h1, h2 } = getHues();
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.15 + 0.2,
+          a: Math.random() * 0.45 + 0.08,
+          p: Math.random() * Math.PI * 2,
+          s: Math.random() * 0.012 + 0.002,
+          h: Math.random() > 0.85 ? (Math.random() > 0.5 ? h1 : h2) : (h1 - 35)
+        }));
+      }
+      window.__rebuildStars = resize;
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        const sAlpha = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--star-alpha')) || 1;
+        const isLight = document.documentElement.classList.contains('light');
+        const lightness = isLight ? '56%' : '90%';
+        const sat = isLight ? '42%' : '54%';
+        for (const star of stars) {
+          const alpha = star.a * (0.32 + 0.68 * Math.sin(frame * star.s + star.p)) * sAlpha;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${star.h},${sat},${lightness},${alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    // Playfinder Intersection Reveal + Hero 3D Lift
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible');
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    const heroStage = document.getElementById('hero-stage');
+    if (heroStage) {
+      heroStage.addEventListener('mousemove', event => {
+        if (window.innerWidth <= 720) return;
+        const rect = heroStage.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width - 0.5;
+        const py = (event.clientY - rect.top) / rect.height - 0.5;
+        heroStage.querySelectorAll('[data-lift]').forEach(card => {
+          const lift = Number(card.dataset.lift) || 14;
+          card.style.transform = `translate3d(${px * lift}px, ${py * lift}px, 0) rotateX(${py * -4}deg) rotateY(${px * 5}deg)`;
+        });
+      });
+      heroStage.addEventListener('mouseleave', () => {
+        heroStage.querySelectorAll('[data-lift]').forEach(card => { card.style.transform = ''; });
+      });
+    }
+
+    syncThemeUI();
   </script>
 </body>
 </html>
