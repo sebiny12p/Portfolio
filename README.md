@@ -1,7 +1,8 @@
 # Sebastian Paris
 
-2nd-year B.Sc. Computer Engineering student at **Politehnica University of Bucharest** (English-taught track). I build games, real-time C++20 simulations, and backend/web systems under **Sebiny Labs**.
+2nd-year B.Sc. Computer Engineering student at **Politehnica University of Bucharest** (English-taught track) & **Erasmus+ / INSA Lyon & INRIA** research exchange student. I build games, real-time C++20 simulations, and backend/web systems under **Sebiny Labs**.
 
+- **Live Portfolio Website:** [sebiny12p.github.io/Portfolio](https://sebiny12p.github.io/Portfolio/)
 - **GitHub:** [@sebiny12p](https://github.com/sebiny12p)
 - **LinkedIn:** [Sebastian Paris](https://www.linkedin.com/in/sebastian-paris-6246813b8)
 - **Shipped Game:** [Sebio on Steam](https://store.steampowered.com/app/3189190/Sebio/) · [itch.io](https://sebastian12p.itch.io/sebio/)
@@ -32,23 +33,23 @@ A commercial Unity platformer built and released independently under **Sebiny La
 
 #### Ratchet & Clank: Railfinity — Procedural 3D Rail Platformer
 
-A procedural 3D rail-grinding action platformer built in C++20 and Raylib 5.0 for Windows and Android. Features multi-lane grindrail navigation with dynamic camera tilt, jump and glide physics, upgradeable multi-weapon combat systems, 4 boss encounters, and real-time procedural audio synthesis.
+A procedural 3D rail-grinding action shooter built in C++20 and Raylib 5.0 for Windows and Android. Features 8 shuffled galactic sectors, 6 upgradeable Gadgetron weapons with cross-arsenal ammo economy, 4 Boss Dropships, 8 rotating daily mutators, 7 live mid-run radio dares, and an interactive 3D Wardrobe Lab (Ratchet, Rivet, Clank & Kit).
 
-- **Engineering Highlights:** `120 Hz` fixed-timestep physics accumulator, zero runtime heap allocations via pre-allocated static object pools, and cross-platform Windows / Android `arm64-v8a` parity
+- **Engineering Highlights:** `120 Hz` fixed-timestep physics accumulator, zero runtime heap allocations via static pools, custom 32-bit `highp` GLSL ES shaders (solving mobile GPU depth quantization + procedural 3-point facial lighting, blinking & eye saccades), and a standalone CLI Android NDK APK toolchain
 - **Role:** Sole developer
 - **Tech:** C++20, Raylib 5.0, OpenGL / OpenGL ES, GLSL, CMake, Android NDK
-- **Source:** [GitHub repository](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity) · [Playable Builds (Releases)](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases)
+- **Source:** [GitHub repository](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity) · [Download v1.0 (Windows `.zip` & Android `.apk`)](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0)
 
 ![Ratchet & Clank: Railfinity Gameplay](assets/railfinity.gif)
 
 #### Destiny: The Flappy Ghost — Arcade Survival Flight Game
 
-An arcade survival flight game built in C++20 and Raylib 5.0 for Windows and Android. Features procedural barrier generation across 8 shuffled biomes, separate navigation (`Vanguard Patrol`) and combat (`Nightfall Strike`) modes, six modular ability subclasses, tactical combat drones, and persistent progression.
+An arcade action flight game built in C++20 and Raylib 5.0 for Windows and Android. Features 8 shuffled Destiny biomes, separate navigation (`Vanguard Patrol`) and full-combat (`Nightfall Strike`) modes, 6 Light/Dark/Prismatic subclasses with mechanically distinct Blinks and Supers, 4 manual-fire Combat Drones, 8 Raid Bosses, and Nightfall Legendary Shards progression.
 
-- **Engineering Highlights:** Deterministic `120 Hz` fixed-timestep loop, `PCG32` PRNG, and zero-allocation pre-allocated pools (obstacles, projectiles, 1,024 particle nodes)
+- **Engineering Highlights:** Deterministic `120 Hz` fixed-timestep loop, `PCG32` seeded PRNG, zero-allocation object pools (1,024 particle nodes), display-scaled multi-tier `Roboto` font rasterization, and Windows / Android `arm64-v8a` parity
 - **Role:** Sole developer
 - **Tech:** C++20, Raylib 5.0, OpenGL / OpenGL ES, Miniaudio, CMake, Android NDK
-- **Source:** [GitHub repository](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost) · [Playable Builds (Releases)](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases)
+- **Source:** [GitHub repository](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost) · [Download v1.0 (Windows `.zip` & Android `.apk`)](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0)
 
 ![Destiny: The Flappy Ghost Gameplay](assets/flappy_ghost.gif)
 

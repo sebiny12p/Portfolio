@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sebastian Paris — Systems, Graphics &amp; Game Engineering Portfolio</title>
+  <meta name="description" content="Engineering portfolio of Sebastian Paris (@sebiny12p) — C++20 real-time graphics &amp; game engines, INRIA drone swarm robotics, high-concurrency PostgreSQL systems, and full-stack web applications." />
+  <meta property="og:title" content="Sebastian Paris — Engineering &amp; Game Dev Portfolio" />
+  <meta property="og:description" content="C++20 / Raylib / GLSL games, INRIA heterogeneous drone swarm simulation, commercial Steam game Sebio, and high-concurrency backend systems." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/sebiny12p/Portfolio/main/assets/railfinity.gif" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #070a12;
+      --bg-1: #0d1322;
+      --bg-card: rgba(16, 23, 40, 0.82);
+      --bg-card-hover: rgba(22, 32, 56, 0.94);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(96, 165, 250, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-violet: #a78bfa;
+      --accent-orange: #fb923c;
+      --radius: 14px;
+      --max-w: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-0);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.16), transparent),
+        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(167, 139, 250, 0.10), transparent),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Navigation */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 10, 18, 0.80);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-gold);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text-main); }
+
+    /* Hero */
+    section.hero {
+      padding: 72px 0 48px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    h1.hero-title {
+      font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 860px;
+      margin-bottom: 18px;
+    }
+
+    h1.hero-title span.grad {
+      background: linear-gradient(95deg, #38bdf8 0%, #a78bfa 55%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.hero-sub {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 760px;
+      margin-bottom: 28px;
+    }
+
+    p.hero-sub strong { color: var(--text-main); font-weight: 600; }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+      border-color: #7dd3fc;
+    }
+
+    .btn-gold {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: var(--accent-gold);
+    }
+
+    .btn-gold:hover {
+      background: rgba(251, 191, 36, 0.24);
+      border-color: var(--accent-gold);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--accent-emerald);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.26);
+      border-color: var(--accent-emerald);
+    }
+
+    /* Engineering Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .metric-lbl {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* Stack Pills Section */
+    section.stack-section {
+      padding: 20px 0 36px;
+    }
+
+    .stack-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .stack-group {
+      background: rgba(13, 19, 34, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .stack-group h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    /* Filter Bar */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 24px 0 24px;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover { color: var(--text-main); border-color: rgba(148, 163, 184, 0.35); }
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Project Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-bottom: 64px;
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .project-card.featured-wide {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+    }
+
+    .project-card.hidden { display: none; }
+
+    .media-wrap {
+      position: relative;
+      background: #050811;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .project-card.featured-wide .media-wrap {
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+      height: 100%;
+      aspect-ratio: auto;
+      min-height: 280px;
+    }
+
+    .media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(7, 10, 18, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-main);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Terminal / Architecture visual banners for non-GIF systems projects */
+    .arch-banner {
+      width: 100%;
+      height: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: #93c5fd;
+      background: radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.35), #060913 75%);
+    }
+
+    .arch-banner pre {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .arch-banner .hl-cyan { color: var(--accent-cyan); }
+    .arch-banner .hl-gold { color: var(--accent-gold); }
+    .arch-banner .hl-green { color: var(--accent-emerald); }
+
+    .card-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .card-desc {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .highlights {
+      list-style: none;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .highlights li {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .highlights li::before {
+      content: '▹';
+      position: absolute;
+      left: 0;
+      color: var(--accent-cyan);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .projects-grid { grid-template-columns: 1fr; }
+      .project-card.featured-wide {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+      .project-card.featured-wide .media-wrap {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        aspect-ratio: 16 / 9;
+        min-height: unset;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span>Sebastian Paris</span>
+        <span class="brand-badge">SEBINY LABS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#work">Projects</a>
+        <a href="#stack">Tech Stack</a>
+        <a href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:sebinylabs@gmail.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>B.Sc. Computer Engineering @ Politehnica Bucharest &middot; Erasmus+ / INRIA Research</span>
+      </div>
+      <h1 class="hero-title">
+        Building <span class="grad">real-time C++20 games, robotics simulations,</span> and high-concurrency systems.
+      </h1>
+      <p class="hero-sub">
+        Hi, I'm <strong>Sebastian Paris</strong> (<code>@sebiny12p</code>). I'm a 2nd-year Computer Engineering student and indie developer under <strong>Sebiny Labs</strong> — shipping commercial games on Steam, researching heterogeneous drone swarms at <strong>INSA Lyon / INRIA</strong>, and engineering deterministic engines from bare-metal Assembly to OpenGL ES &amp; PostgreSQL 17.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub (@sebiny12p)</a>
+        <a class="btn btn-gold" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio on Steam</a>
+        <a class="btn" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder.club</a>
+        <a class="btn" href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--accent-gold);">Steam &amp; itch.io</div>
+          <div class="metric-lbl">Shipped commercial Unity platformer (<em>Sebio</em>) on Windows &amp; Android</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--accent-cyan);">INRIA / INSA Lyon</div>
+          <div class="metric-lbl">C++20 3D aerodynamic downwash &amp; HIL drone swarm research bridge</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--accent-emerald);">120 Hz &middot; 0 Alloc</div>
+          <div class="metric-lbl">Deterministic C++20 / Raylib / GLSL engines for Windows, Android NDK &amp; Web</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color: var(--accent-violet);">100-Thread ACID</div>
+          <div class="metric-lbl">Deadlock-free PostgreSQL 17 orderbook &amp; double-entry ledger</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack" class="stack-section">
+      <div class="stack-bar">
+        <div class="stack-group">
+          <h3>// Game Dev, Graphics &amp; Robotics</h3>
+          <div class="tag-list">
+            <span class="tag">C++20</span>
+            <span class="tag">C#</span>
+            <span class="tag">Unity 2D/3D</span>
+            <span class="tag">Raylib 5.0</span>
+            <span class="tag">OpenGL / ES 2.0</span>
+            <span class="tag">GLSL Shaders</span>
+            <span class="tag">Android NDK</span>
+            <span class="tag">CMake / Ninja</span>
+            <span class="tag">MAVLink / PX4</span>
+            <span class="tag">cflib</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>// Systems &amp; Databases</h3>
+          <div class="tag-list">
+            <span class="tag">PostgreSQL 17</span>
+            <span class="tag">PL/pgSQL</span>
+            <span class="tag">32-bit RISC Assembly</span>
+            <span class="tag">Python</span>
+            <span class="tag">FastAPI</span>
+            <span class="tag">SQLite (WAL)</span>
+            <span class="tag">Docker</span>
+            <span class="tag">Java</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>// Web &amp; Production</h3>
+          <div class="tag-list">
+            <span class="tag">Svelte</span>
+            <span class="tag">Node.js</span>
+            <span class="tag">Express.js</span>
+            <span class="tag">Server-Sent Events</span>
+            <span class="tag">Payload CMS</span>
+            <span class="tag">HTML5 / CSS3</span>
+            <span class="tag">Git / GitHub Actions</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="section-header">
+        <h2>Selected Engineering &amp; Game Work</h2>
+        <div class="filters" role="tablist" aria-label="Project category filter">
+          <button class="filter-btn active" data-filter="all">All (9)</button>
+          <button class="filter-btn" data-filter="games">Games &amp; Graphics (5)</button>
+          <button class="filter-btn" data-filter="systems">Robotics &amp; Systems (2)</button>
+          <button class="filter-btn" data-filter="web">Web &amp; Production (2)</button>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- 1. INRIA Drone Swarm (Featured Wide) -->
+        <article class="project-card featured-wide" data-cat="systems">
+          <div class="media-wrap">
+            <img src="assets/drone_swarm.gif" alt="Heterogeneous Drone Swarm 3D Simulation at INRIA" loading="eager" />
+            <span class="media-pill">RESEARCH &middot; INSA LYON / INRIA</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Robotics &amp; Real-Time 3D Simulation</div>
+            <h3 class="card-title">Heterogeneous Drone Swarm Flocking &amp; Airflow Constraints</h3>
+            <p class="card-desc">
+              Erasmus+ research project at <strong>INSA Lyon</strong> &amp; <strong>INRIA</strong> modeling 3D aerodynamic downwash cylinders across heterogeneous quadrotors (DIONE 2 kg, Crazyflie Bolt 200 g, Crazyflie 27 g) with a real-time Hardware-in-the-Loop (HIL) flight bridge.
+            </p>
+            <ul class="highlights">
+              <li>Models asymmetric vertical wake turbulence so lightweight nano-drones avoid destabilizing downwash cones beneath heavy lifters.</li>
+              <li>Translates simulated 3D flocking velocity fields into live <code>cflib</code> and <code>MAVLink/PX4</code> setpoints under cage geofence watchdogs.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">C++20</span><span class="tag">Raylib 3D</span><span class="tag">Python</span><span class="tag">cflib</span><span class="tag">MAVLink / PX4</span><span class="tag">Aerodynamics</span>
+              </div>
+              <div class="card-actions">
+                <span class="btn btn-sm" style="opacity:0.75; cursor:default;">Confidential Research Codebase</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Sebio Commercial Steam Release (Featured Wide) -->
+        <article class="project-card featured-wide" data-cat="games">
+          <div class="media-wrap">
+            <a href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener" style="width:100%;height:100%;display:block;">
+              <img src="https://img.youtube.com/vi/CZwlIhsXjdo/maxresdefault.jpg" alt="Sebio Commercial Steam Game Trailer" loading="eager" />
+            </a>
+            <span class="media-pill">COMMERCIAL STEAM RELEASE</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Shipped Indie Title &middot; Sole Developer</div>
+            <h3 class="card-title">Sebio — 2D Action Platformer</h3>
+            <p class="card-desc">
+              A full-length commercial 2D platformer built solo and published independently on <strong>Steam</strong> and <strong>itch.io</strong> under Sebiny Labs for Windows and Android.
+            </p>
+            <ul class="highlights">
+              <li>Precision encounter design, nonlinear world exploration, two branching story routes, character customization, and local co-op.</li>
+              <li>Managed the complete lifecycle solo: gameplay programming, level architecture, Steamworks SDK integration, trailer production, and Android port.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">Unity</span><span class="tag">C#</span><span class="tag">Steamworks</span><span class="tag">Windows</span><span class="tag">Android</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-gold" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam Store</a>
+                <a class="btn btn-sm" href="https://sebastian12p.itch.io/sebio/" target="_blank" rel="noopener">itch.io</a>
+                <a class="btn btn-sm" href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener">Watch Trailer</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Ratchet & Clank: Railfinity -->
+        <article class="project-card" data-cat="games">
+          <div class="media-wrap">
+            <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity 3D Gameplay" loading="lazy" />
+            <span class="media-pill">C++20 &middot; 3D ENGINE</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Cross-Platform C++20 / OpenGL ES</div>
+            <h3 class="card-title">Ratchet &amp; Clank: Railfinity 1.0</h3>
+            <p class="card-desc">
+              Procedural 3D grindrail action shooter across 8 shuffled galactic sectors with 6 upgradeable Gadgetron weapons, 4 Boss Dropships, 8 daily mutators, live radio dares, and a 3D Wardrobe Lab (Ratchet, Rivet, Clank &amp; Kit).
+            </p>
+            <ul class="highlights">
+              <li><code>120 Hz</code> fixed-timestep physics accumulator &amp; zero runtime heap allocations (static object pools).</li>
+              <li>Custom 32-bit <code>highp</code> GLSL ES shaders solving mobile depth quantization + procedural 3-point facial lighting, corneal catchlights, blinking &amp; eye saccades.</li>
+              <li>Standalone command-line Android NDK + <code>aapt</code>/<code>d8</code>/<code>apksigner</code> APK build pipeline.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">C++20</span><span class="tag">Raylib 5.0</span><span class="tag">GLSL</span><span class="tag">Android NDK</span><span class="tag">CMake</span>
+              </div>
+              <div class="card-actions" id="actions-railfinity">
+                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0 (.zip / .apk)</a>
+                <a class="btn btn-sm" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity" target="_blank" rel="noopener">Source Code</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Destiny: The Flappy Ghost -->
+        <article class="project-card" data-cat="games">
+          <div class="media-wrap">
+            <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost Gameplay" loading="lazy" />
+            <span class="media-pill">C++20 &middot; 120 HZ</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Cross-Platform C++20 / Raylib 5.0</div>
+            <h3 class="card-title">Destiny: The Flappy Ghost 1.0</h3>
+            <p class="card-desc">
+              High-precision arcade action flyer across 8 Destiny biomes featuring two distinct modes (<em>Vanguard Patrol</em> &amp; <em>Nightfall Strike</em>), 6 Light/Dark/Prismatic subclasses, 4 Combat Drones, and 8 Raid Bosses.
+            </p>
+            <ul class="highlights">
+              <li>6 mechanically distinct Subclass Blinks (spatial warp, zero-G Solar cruise, flat lightning rail, Stasis freeze &amp; bounce rail, Strand grapple, 2-charge Prismatic step).</li>
+              <li>Deterministic <code>PCG32</code> seeded generation, 1,024-node zero-alloc particle pool, and native high-DPI multi-tier <code>Roboto</code> font rasterization.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">C++20</span><span class="tag">Raylib 5.0</span><span class="tag">PCG32</span><span class="tag">Android NDK</span><span class="tag">Miniaudio</span>
+              </div>
+              <div class="card-actions" id="actions-flappy-ghost">
+                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0 (.zip / .apk)</a>
+                <a class="btn btn-sm" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost" target="_blank" rel="noopener">Source Code</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Scrolls of Agora -->
+        <article class="project-card" data-cat="systems">
+          <div class="media-wrap">
+            <div class="arch-banner">
+<pre><span class="hl-gold">-- Pessimistic Lock Ordering &amp; Zero-Sum Invariant</span>
+BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
+<span class="hl-cyan">SELECT</span> account_id, balance <span class="hl-cyan">FROM</span> ledger_accounts
+<span class="hl-cyan">WHERE</span> account_id <span class="hl-cyan">IN</span> (LEAST(:a,:b), GREATEST(:a,:b))
+<span class="hl-cyan">ORDER BY</span> account_id <span class="hl-cyan">FOR UPDATE</span>;
+<span class="hl-green">-- 100 concurrent threads &middot; 0 deadlocks &middot; &Sigma;&Delta; = 0</span></pre>
+            </div>
+            <span class="media-pill">POSTGRESQL 17 &middot; CONCURRENCY</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Database Internals &amp; Transaction Engine</div>
+            <h3 class="card-title">Scrolls of Agora — Market &amp; Ledger Engine</h3>
+            <p class="card-desc">
+              Multi-hub partitioned orderbook, sealed-bid auction engine, and double-entry financial ledger across 15 BCNF/3NF relations engineered for high-contention concurrency.
+            </p>
+            <ul class="highlights">
+              <li>Eliminates race-condition item duplication across 100 concurrent worker threads via <code>SELECT ... FOR UPDATE</code> and deterministic PK lock ordering.</li>
+              <li>Enforces strict zero-sum balanced journal invariants and detects multi-hop wash-trading rings using cycle-safe <code>WITH RECURSIVE</code> CTEs.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">PostgreSQL 17</span><span class="tag">PL/pgSQL</span><span class="tag">FastAPI</span><span class="tag">Python</span><span class="tag">Docker</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/Scrolls-of-Agora" target="_blank" rel="noopener">Source &amp; Benchmarks</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Playfinder -->
+        <article class="project-card" data-cat="web">
+          <div class="media-wrap">
+            <div class="arch-banner">
+<pre><span class="hl-cyan">[Steam + Xbox + PSN + Epic + GOG + Nintendo]</span>
+        &#9474;  20,000+ Titles &middot; CIR Deduplication
+        &#9660;
+<span class="hl-gold">[Session-Shaping Recommendation Engine]</span>
+        &#9474;  Mood &times; Time Budget &times; Playtime Telemetry
+        &#9660;
+<span class="hl-green">[Live SSE Multiplayer Arcade + Wardle PvP]</span></pre>
+            </div>
+            <span class="media-pill">PRODUCTION WEB PLATFORM</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Full-Stack Web &amp; Real-Time SSE</div>
+            <h3 class="card-title">Playfinder — Cross-Platform Library &amp; Arcade</h3>
+            <p class="card-desc">
+              Aggregates gaming libraries across 9 platforms (20k+ catalog), deduplicates cross-store ownership, and guides players to a single launch-ready pick alongside a real-time Server-Sent Events multiplayer arcade.
+            </p>
+            <ul class="highlights">
+              <li>Built Session-Shaping recommendation filters, real-time SSE mini-games, and progression economy; open-sourced the 2-player PvP word game <em>Wardle</em>.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">SQLite</span><span class="tag">SSE</span><span class="tag">JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-emerald" href="https://playfinder.club/" target="_blank" rel="noopener">Live Site (playfinder.club)</a>
+                <a class="btn btn-sm" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle Repo</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. CIC CDEP -->
+        <article class="project-card" data-cat="web">
+          <div class="media-wrap">
+            <div class="arch-banner">
+<pre><span class="hl-gold">// Palace of the Parliament — Public Visitor Portal</span>
+<span class="hl-cyan">Stack:</span>  Svelte + Payload CMS + Responsive CSS
+<span class="hl-cyan">Client:</span> Chamber of Deputies of Romania (IT Dept)
+<span class="hl-green">Status:</span> Live in production @ cic.cdep.ro</pre>
+            </div>
+            <span class="media-pill">PUBLIC SECTOR PRODUCTION</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Web Developer Intern &amp; Volunteer</div>
+            <h3 class="card-title">CIC CDEP — Chamber of Deputies Visitor Portal</h3>
+            <p class="card-desc">
+              Developed and maintained the redesigned public visitor and tour booking platform for the Romanian Chamber of Deputies alongside two teammates under PhD faculty coordination.
+            </p>
+            <ul class="highlights">
+              <li>Shipped production Svelte front-end components backed by Payload CMS serving national &amp; international visitors.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">Svelte</span><span class="tag">Payload CMS</span><span class="tag">HTML5 / CSS</span><span class="tag">JavaScript</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-emerald" href="https://cic.cdep.ro/" target="_blank" rel="noopener">Visit cic.cdep.ro</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. The Assembly of Pongs -->
+        <article class="project-card" data-cat="games">
+          <div class="media-wrap">
+            <div class="arch-banner">
+<pre><span class="hl-gold">; 934 Lines of Pure 32-Bit RISC Assembly (SCAT)</span>
+<span class="hl-cyan">POLL_MMIO:</span>  LD   R4, [KBD_STATUS]
+            AND  R4, R4, #1
+            BEQ  RENDER_DELTA_VRAM   <span class="hl-green">; 80x60 @ 60 FPS</span>
+            LD   R5, [KBD_DATA]      <span class="hl-green">; 0 flicker</span></pre>
+            </div>
+            <span class="media-pill">BARE-METAL ASSEMBLY</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Computer Architecture &amp; Low-Level</div>
+            <h3 class="card-title">The Assembly of Pongs</h3>
+            <p class="card-desc">
+              Retro arcade Pong engineered from scratch in 934 lines of handwritten 32-bit RISC Assembly with zero OS or library abstractions.
+            </p>
+            <ul class="highlights">
+              <li>Hardware memory-mapped I/O (MMIO) polling, <code>80&times;60</code> VRAM delta-dirty-rect rendering at flicker-free 60 FPS, spin deflection physics, and 4-tier AI.</li>
+            </ul>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">32-bit RISC Assembly</span><span class="tag">MMIO</span><span class="tag">VRAM Framebuffer</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">Source Code (pong.asm)</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. The Harvest Effect -->
+        <article class="project-card" data-cat="games">
+          <div class="media-wrap">
+            <div class="arch-banner">
+<pre><span class="hl-cyan">Domain&lt;T extends Crop&gt;</span> &#9472;&#9472;&gt; <span class="hl-gold">Swing GUI + CLI Dual View</span>
+  &#9500;&#9472; Polymorphic Bio-Crops &amp; Planetary Weather
+  &#9500;&#9472; Save State Serialization &amp; Custom Exceptions
+  &#9492;&#9472; <span class="hl-green">Automated Integration Test Suite</span></pre>
+            </div>
+            <span class="media-pill">JAVA OOP &amp; TESTING</span>
+          </div>
+          <div class="card-body">
+            <div class="card-kicker">Object-Oriented Architecture</div>
+            <h3 class="card-title">The Harvest Effect</h3>
+            <p class="card-desc">
+              Turn-based cosmic farming simulation featuring dual Java Swing and CLI front-ends over a clean generic domain model with persistence and automated integration tests.
+            </p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">Java</span><span class="tag">Swing</span><span class="tag">Generics</span><span class="tag">Integration Tests</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener">Source Code</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; Sebastian Paris &middot; <strong>Sebiny Labs</strong> &middot; Bucharest / Lyon</div>
+      <div style="display:flex; gap:18px;">
+        <a href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam</a>
+        <a href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.project-card').forEach(card => {
+          const match = (f === 'all' || card.dataset.cat === f);
+          card.classList.toggle('hidden', !match);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
