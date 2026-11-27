@@ -6,8 +6,11 @@
   <title>Sebastian Paris — Systems, Graphics &amp; Game Engineering Portfolio</title>
   <meta name="description" content="Engineering portfolio of Sebastian Paris (@sebiny12p) — C++20 real-time graphics &amp; game engines, INRIA drone swarm robotics, high-concurrency PostgreSQL systems, and full-stack web applications." />
   <meta property="og:title" content="Sebastian Paris — Engineering &amp; Game Dev Portfolio" />
-  <meta property="og:description" content="C++20 / Raylib / GLSL games, INRIA heterogeneous drone swarm simulation, commercial Steam game Sebio, and high-concurrency backend systems." />
-  <meta property="og:image" content="https://raw.githubusercontent.com/sebiny12p/Portfolio/main/assets/railfinity.gif" />
+  <meta property="og:description" content="C++20 / Raylib / GLSL games (playable in browser via WebAssembly), INRIA heterogeneous drone swarm simulation, commercial Steam game Sebio, and high-concurrency backend systems." />
+  <meta property="og:image" content="https://sebiny12p.github.io/Portfolio/assets/og-card.png" />
+  <meta property="og:url" content="https://sebiny12p.github.io/Portfolio/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://sebiny12p.github.io/Portfolio/assets/og-card.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -561,6 +564,7 @@
       </p>
 
       <div class="cta-row">
+        <a class="btn btn-emerald" href="#work" id="cta-play-engines">&#9654; Play 3 Custom Engines in Browser</a>
         <a class="btn btn-primary" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub (@sebiny12p)</a>
         <a class="btn btn-gold" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio on Steam</a>
         <a class="btn" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
@@ -638,6 +642,7 @@
         <h2>Selected Engineering &amp; Game Work</h2>
         <div class="filters" role="tablist" aria-label="Project category filter">
           <button class="filter-btn active" data-filter="all">All (9)</button>
+          <button class="filter-btn" data-filter="playable">&#9654; Browser-Playable (3)</button>
           <button class="filter-btn" data-filter="games">Games &amp; Graphics (5)</button>
           <button class="filter-btn" data-filter="systems">Robotics &amp; Systems (2)</button>
           <button class="filter-btn" data-filter="web">Web &amp; Production (2)</button>
@@ -705,7 +710,7 @@
         </article>
 
         <!-- 3. Ratchet & Clank: Railfinity -->
-        <article class="project-card" data-cat="games">
+        <article class="project-card" data-cat="games" data-playable="true">
           <div class="media-wrap">
             <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity 3D Gameplay" loading="lazy" />
             <span class="media-pill">C++20 &middot; 3D ENGINE</span>
@@ -736,7 +741,7 @@
         </article>
 
         <!-- 4. Destiny: The Flappy Ghost -->
-        <article class="project-card" data-cat="games">
+        <article class="project-card" data-cat="games" data-playable="true">
           <div class="media-wrap">
             <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost Gameplay" loading="lazy" />
             <span class="media-pill">C++20 &middot; 120 HZ</span>
@@ -866,7 +871,7 @@ BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
         </article>
 
         <!-- 8. The Assembly of Pongs -->
-        <article class="project-card" data-cat="games">
+        <article class="project-card" data-cat="games" data-playable="true">
           <div class="media-wrap">
             <div class="arch-banner">
 <pre><span class="hl-gold">; 934 Lines of Pure 32-Bit RISC Assembly (SCAT)</span>
@@ -891,6 +896,7 @@ BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
                 <span class="tag">32-bit RISC Assembly</span><span class="tag">MMIO</span><span class="tag">VRAM Framebuffer</span>
               </div>
               <div class="card-actions">
+                <a class="btn btn-sm btn-emerald" href="play/assembly-pong/" target="_blank" rel="noopener">&#9654; Run 32-Bit RISC CPU (Browser)</a>
                 <a class="btn btn-sm btn-primary" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">Source Code (pong.asm)</a>
               </div>
             </div>
@@ -942,17 +948,24 @@ BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
   </footer>
 
   <script>
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        document.querySelectorAll('.project-card').forEach(card => {
-          const match = (f === 'all' || card.dataset.cat === f);
-          card.classList.toggle('hidden', !match);
-        });
+    function applyFilter(f) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === f);
       });
+      document.querySelectorAll('.project-card').forEach(card => {
+        const match = (f === 'all') ||
+                      (f === 'playable' && card.dataset.playable === 'true') ||
+                      (card.dataset.cat === f);
+        card.classList.toggle('hidden', !match);
+      });
+    }
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
     });
+    const playCta = document.getElementById('cta-play-engines');
+    if (playCta) {
+      playCta.addEventListener('click', () => applyFilter('playable'));
+    }
   </script>
 </body>
 </html>

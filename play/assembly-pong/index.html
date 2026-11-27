@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Assembly of Pongs — Live 32-Bit SCAT RISC CPU Emulator | Sebiny Labs</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #060912;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 50px;
+      background: rgba(10, 14, 26, 0.96);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 0.88rem;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .h-side { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    a.btn, button.btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    a.btn:hover, button.btn:hover { border-color: #38bdf8; color: #fff; }
+    button.btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .screen-wrap {
+      background: #000;
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#vram {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .arcade-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pad-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pad-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #f8fafc;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pad-btn:active, .pad-btn.held {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .legend {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .legend code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .cpu-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #090d18;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .stat-lbl { font-size: 0.68rem; color: #64748b; }
+    .stat-val { font-size: 0.92rem; font-weight: 700; color: #fbbf24; margin-top: 2px; }
+
+    .pipe-box {
+      background: #090d18;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+    }
+    .reg-row {
+      display: flex;
+      justify-content: space-between;
+      background: #090d18;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .reg-name { color: #38bdf8; font-weight: 700; }
+    .reg-hex { color: #e2e8f0; }
+    .reg-dec { color: #64748b; min-width: 58px; text-align: right; }
+
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="h-side">
+      <a class="btn" href="../../">← Portfolio</a>
+      <strong>The Assembly of Pongs</strong>
+      <span class="badge">SCAT 32-Bit RISC · 80×60 MMIO VRAM</span>
+    </div>
+    <div class="h-side">
+      <a class="btn" href="https://github.com/sebiny12p/The-Assembly-of-Pongs/blob/main/pong.asm" target="_blank" rel="noopener">View pong.asm (1,011 lines)</a>
+      <a class="btn" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-title">
+        <span>// MMIO Framebuffer @ 0xB0000000 (80 × 60 RGB)</span>
+        <span id="score-pill" style="color:#34d399;">P1: 0 · AI: 0 (Diff 2)</span>
+      </div>
+      <div class="screen-wrap">
+        <canvas id="vram" width="80" height="60"></canvas>
+      </div>
+
+      <div class="arcade-controls">
+        <div class="pad-group">
+          <button class="pad-btn" data-mmio="-1">▲ UP (W)</button>
+          <button class="pad-btn" data-mmio="1">▼ DOWN (S)</button>
+          <button class="pad-btn" data-mmio="2">↻ RESTART (R)</button>
+        </div>
+        <div class="pad-group">
+          <button class="pad-btn" data-mmio="11">1: Easy</button>
+          <button class="pad-btn" data-mmio="12">2: Normal</button>
+          <button class="pad-btn" data-mmio="13">3: Hard</button>
+          <button class="pad-btn" data-mmio="14">4: Hyper</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <strong>Executing genuine assembled machine code (<code>pong.scat</code> — 749 32-bit words):</strong>
+        Use <code>W</code>/<code>S</code> or <code>↑</code>/<code>↓</code> to move, <code>1</code>–<code>4</code> to switch AI difficulty, and <code>R</code>/<code>Space</code> to restart. Top border LEDs display P1 Cyan pips (left), Difficulty dots (center), and AI Magenta pips (right).
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>// Von Neumann CPU Inspector (SCAT 32-Bit ISA)</span>
+        <span id="cpu-state-lbl" style="color:#34d399;">RUNNING</span>
+      </div>
+
+      <div class="cpu-bar">
+        <button class="btn active" id="btn-run">⏸ Pause CPU</button>
+        <button class="btn" id="btn-step">⏭ Step 1 Instr</button>
+        <button class="btn" id="btn-frame">⏭ Step 1k Cycles</button>
+        <button class="btn" id="btn-reset">⚡ Cold Reset</button>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">INSTRUCTIONS</div>
+          <div class="stat-val" id="st-instr">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">VRAM WRITES</div>
+          <div class="stat-val" id="st-vram" style="color:#38bdf8;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">CLOCK (IPS)</div>
+          <div class="stat-val" id="st-mips" style="color:#34d399;">~240k/s</div>
+        </div>
+      </div>
+
+      <div class="pipe-box">
+        <div><span style="color:#64748b;">SYMBOL :</span> <span id="dbg-sym" style="color:#fbbf24;">&lt;main&gt;</span></div>
+        <div><span style="color:#64748b;">FETCH  :</span> <span id="dbg-ir" style="color:#cbd5e1;">PC=0x00000000 · IR=0x20ff0048</span></div>
+        <div><span style="color:#64748b;">DECODE :</span> <span id="dbg-asm" style="color:#38bdf8;">bra main</span></div>
+      </div>
+
+      <div class="panel-title" style="margin-bottom:8px;"><span>// 16 × 32-Bit Register File</span></div>
+      <div class="reg-grid" id="reg-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const ROM_WORDS = [553582664, 2, 3800, 0, 0, 0, 25, 25, 25, 25, 40, 30, 40, 30, 1, 1, 0, 4, 550502401, 685572124, 537919488, 1106378684, 1106378684, 537919489, 1106378712, 537919513, 1106378672, 1106378672, 1106378672, 1106378672, 537919528, 1106378668, 1106378672, 537919518, 1106378660, 1106378664, 537919489, 1106378664, 537919488, 1106378660, 1106378604, 537919492, 1106378652, 1076887384, 540016641, 807600156, 540016642, 807600156, 540016643, 807600156, 537922988, 553582616, 537924088, 553582608, 537923288, 553582600, 537922288, 1106378532, 1357841928, 1357842016, 537919490, 1076887332, 540016895, 674430980, 540213263, 674430988, 540217343, 1357842876, 537919565, 1076887308, 540081920, 674430980, 540213263, 674430988, 540217088, 1357842844, 1078984464, 541327361, 1106575112, 537919491, 672202782, 1075904512, 541065218, 807666912, 541065227, 807666912, 541065228, 807666920, 541065229, 807666928, 541065230, 807666936, 1077935784, 1106509480, 557842433, 824442900, 542113793, 861077540, 556990465, 553582616, 541065217, 824442900, 542113841, 859111436, 540213249, 1106509428, 1081081464, 1106706040, 1075838600, 855703900, 1075838576, 1076887152, 1078984316, 1082129984, 1083178616, 546308097, 830013468, 542113844, 840237368, 612892675, 830472496, 544342016, 553582656, 546308098, 830013468, 542113827, 840237336, 612892674, 830472464, 1357840476, 553582624, 546308099, 830013460, 542113807, 840237304, 1357840452, 553582600, 1357840444, 1084227100, 277254144, 846725132, 847708184, 553582808, 542113793, 861274320, 560332801, 553582608, 542113841, 862257344, 543555585, 1106705864, 553582772, 568131588, 1105068032, 568131588, 1104871424, 568131588, 1104936960, 568131588, 1104478208, 568131588, 1104674816, 548470784, 549584896, 542375936, 810549324, 545259596, 867696708, 549126145, 281825280, 545259521, 848035864, 549453825, 844103688, 553648096, 542113793, 553648088, 545259578, 852033488, 549453882, 839188488, 553648068, 558891009, 553648060, 544997376, 1082982400, 551354372, 1079836672, 551354372, 1087176704, 551354372, 1086128128, 551354372, 1089273856, 551354372, 1343094784, 1075838232, 1076886808, 1106378008, 1106443544, 1077935384, 1078983960, 269561856, 270680064, 542113793, 844234780, 538968065, 843055112, 553582636, 541065217, 1106574580, 553582624, 542113850, 841285656, 538968122, 839122952, 553582604, 557842433, 1106574548, 839057580, 542113795, 844169488, 542113794, 840237204, 1081080984, 561381377, 841416840, 544604170, 846332032, 540016641, 1106508960, 537919492, 293756928, 546308098, 865599508, 546308103, 864616468, 541065216, 553582608, 557842433, 553582600, 541065217, 1106574452, 1357840908, 1083178096, 1084226648, 580452355, 277385216, 612892675, 546308096, 814284820, 546308097, 814284820, 546308100, 553582608, 546308097, 553582600, 546308103, 1106902076, 553582712, 855703792, 553582704, 542113868, 840237160, 542113869, 844169304, 1081080824, 561381377, 841416780, 544604170, 846331972, 556793857, 1106508792, 537919563, 293756928, 546308098, 865599508, 546308103, 864616468, 541065216, 553582608, 557842433, 553582600, 541065217, 1106574284, 1357840740, 553582604, 542113871, 857014508, 1106377636, 1106443172, 1075837860, 1076886436, 540016640, 1357842072, 537919490, 1076886396, 1077934964, 541065471, 675545092, 541327375, 675545100, 541331455, 1357841740, 537919565, 1076886368, 1077934936, 541130496, 675545092, 541327375, 675545100, 541331200, 1357841704, 1075837764, 1076886340, 540082175, 674430992, 1357841980, 1357842040, 553647156, 1106377512, 1106443048, 1075837736, 1076886312, 540016640, 1357841948, 1075837712, 1076886288, 540082175, 674430992, 1357841928, 537919743, 672202776, 1357841512, 1357842024, 1081080536, 543555585, 1106705104, 544210947, 862388240, 554696705, 1106377444, 553646860, 537919743, 672202776, 1357841464, 553582860, 1106377404, 1106442940, 1075837628, 1076886204, 540016640, 1357841840, 1075837604, 1076886180, 540082175, 674430992, 1357841820, 537919743, 672202768, 1357841404, 1357841916, 1081080424, 543555585, 1106704992, 544210947, 862388240, 537919489, 1106377336, 553646752, 537919743, 672202768, 1357841356, 553582752, 568131588, 1105068032, 568131588, 1104543744, 568131588, 1104609280, 1081080340, 544210948, 828833816, 1081080332, 544211744, 863371276, 560333000, 1106704892, 1081933824, 551354372, 1080885248, 551354372, 1089273856, 551354372, 1343094784, 1357840512, 553646624, 542113793, 1106639308, 1357840496, 553646608, 542113794, 1106639292, 1357840480, 553646592, 542113795, 1106639276, 1357840464, 553646576, 542113796, 1106639260, 1357840448, 553646560, 537919491, 672202782, 1075904512, 807403556, 541065227, 841220116, 541065230, 843186188, 559022090, 1106639212, 1357840400, 553646512, 1357841644, 553648076, 568131588, 1105068032, 568131588, 1104216064, 568131588, 1104281600, 537919491, 672202782, 1075904512, 824246268, 1076690944, 551354372, 1075642368, 551354372, 1089273856, 551354372, 1343094784, 568131588, 1104216064, 568131588, 1104281600, 568131588, 1104347136, 537919499, 672202780, 539013120, 673316880, 539118336, 540016640, 856817680, 1091764224, 537985028, 553648116, 1077739520, 551354372, 1076690944, 551354372, 1075642368, 551354372, 1343094784, 568131588, 1105068032, 568131588, 1104543744, 568131588, 1104609280, 568131588, 1104674816, 568131588, 1104740352, 543162368, 544211024, 862388284, 538312704, 538968064, 540025378, 674430992, 540221952, 1357841308, 538312704, 538968123, 540025378, 674430992, 540221952, 1357841284, 543555585, 553648068, 1083177048, 537919498, 538968064, 540029747, 674430992, 540226304, 544210945, 847708184, 540016895, 674430980, 540213263, 674430988, 540217343, 1357841220, 537919500, 538968064, 540029747, 674430992, 540226304, 544210946, 847708184, 540016895, 674430980, 540213263, 674430988, 540217343, 1357841168, 537919502, 538968064, 540029747, 674430992, 540226304, 544210947, 847708184, 540016895, 674430980, 540213263, 674430988, 540217343, 1357841116, 537919525, 538968064, 540016895, 674430992, 1357841096, 1083176856, 544210946, 847708252, 537919527, 538968064, 540016895, 674430980, 540213263, 674430988, 540217343, 1357841052, 544210947, 847708212, 537919529, 538968064, 540082175, 674430992, 1357841024, 544210948, 847708184, 537919531, 538968064, 540016895, 674431000, 1357840996, 1083176772, 537919553, 538968064, 540029747, 674430992, 540226304, 544210945, 847708184, 540081920, 674430980, 540213263, 674430988, 540217088, 1357840940, 537919555, 538968064, 540029747, 674430992, 540226304, 544210946, 847708184, 540081920, 674430980, 540213263, 674430988, 540217088, 1357840888, 537919557, 538968064, 540029747, 674430992, 540226304, 544210947, 847708184, 540081920, 674430980, 540213263, 674430988, 540217088, 1357840836, 1084030976, 551354372, 1082982400, 551354372, 1081933824, 551354372, 1080885248, 551354372, 1089273856, 551354372, 1343094784, 568131588, 1105068032, 568131588, 1104543744, 568131588, 1104609280, 543227904, 544210944, 545259600, 863502380, 538378240, 538968064, 540409856, 1357840736, 538378240, 538968123, 540409856, 1357840720, 544669697, 553648084, 1081933824, 551354372, 1080885248, 551354372, 1089273856, 551354372, 1343094784, 568131588, 1105068032, 568131588, 1104543744, 568131588, 1104609280, 568131588, 1104674816, 568131588, 1104740352, 807600236, 842137656, 543227904, 544342016, 545456128, 546570240, 538312704, 539426816, 540016640, 1357840604, 538312704, 539492361, 540606464, 1357840588, 553582644, 543227904, 544342016, 545456128, 546570240, 538312704, 539492352, 540606464, 1357840552, 538312704, 539426825, 540016640, 1357840536, 1084030976, 551354372, 1082982400, 551354372, 1081933824, 551354372, 1080885248, 551354372, 1089273856, 551354372, 1343094784, 568131588, 1105068032, 568131588, 1104543744, 568131588, 1104609280, 568131588, 1104674816, 543227904, 544342016, 545390602, 863502360, 538312704, 539426816, 1357840432, 544669697, 553648108, 1082982400, 551354372, 1081933824, 551354372, 1080885248, 551354372, 1089273856, 551354372, 1343094784, 568131588, 1104412672, 568131588, 1104478208, 574685188, 575799616, 272973824, 542113803, 676659228, 272973824, 1094909952, 1079836672, 551354372, 1078788096, 551354372, 1343094784, 1085273240, 1086321864, 833617932, 581566471, 598343690, 564789249, 839581692, 1343094784, 547358672, 564789249, 839581692, 1343094784, 547357297, 682229767, 564789249, 839581692, 1343094784];
+    const SYMBOLS = {"4": "difficulty", "8": "current_delay", "12": "rally_count", "16": "p1_score", "20": "p2_score", "24": "p1_y", "28": "p1_old_y", "32": "p2_y", "36": "p2_old_y", "40": "ball_x", "44": "ball_y", "48": "ball_old_x", "52": "ball_old_y", "56": "ball_dx", "60": "ball_dy", "64": "bot_tick", "68": "bot_target_offset", "72": "main", "80": "start_match", "100": "serve_round", "208": "set_speed_easy", "216": "set_speed_normal", "224": "set_speed_hard", "228": "save_speed", "304": "game_loop", "400": "check_down", "420": "save_p1", "424": "apply_bot", "492": "check_diff_2", "524": "check_diff_3", "548": "check_diff_4", "552": "bot_track", "572": "bot_up", "588": "bot_down", "600": "save_bot", "608": "predict_landing", "664": "pred_loop", "700": "pred_bounce_top", "708": "pred_check_bot", "728": "pred_bounce_bot", "736": "pred_done", "784": "move_ball", "836": "bounce_down", "848": "check_wall_bottom", "868": "bounce_up", "876": "check_collisions", "956": "p1_slice_top", "964": "p1_slice_bot", "968": "save_p1_dy", "1020": "pick_bot_top", "1028": "pick_bot_bot", "1032": "set_bot_offset", "1040": "check_goal_left", "1048": "check_paddle_right", "1124": "p2_slice_top", "1132": "p2_slice_bot", "1136": "save_p2_dy", "1148": "check_goal_right", "1156": "render_frame", "1280": "player_loses_goal", "1372": "match_lost", "1388": "ai_loses_goal", "1480": "match_won", "1496": "on_rally_hit", "1552": "rally_done", "1580": "handle_key_restart", "1588": "handle_key_diff1", "1604": "handle_key_diff2", "1620": "handle_key_diff3", "1636": "handle_key_diff4", "1652": "game_over_wait", "1692": "go_restart", "1700": "go_idle", "1708": "debounce_key", "1740": "debounce_loop", "1776": "clear_screen", "1824": "clear_loop", "1840": "clear_done", "1868": "draw_borders", "1912": "border_loop", "1976": "border_scores", "2028": "p1_draw_pip1", "2080": "p1_draw_pip2", "2132": "p1_draw_pip3", "2256": "border_p2_scores", "2308": "p2_draw_pip1", "2360": "p2_draw_pip2", "2412": "p2_draw_pip3", "2416": "borders_done", "2460": "flash_screen", "2492": "flash_loop", "2540": "flash_done", "2568": "update_paddle_ends", "2668": "paddle_moved_up", "2716": "ends_done", "2760": "draw_full_paddle", "2804": "full_pad_loop", "2828": "full_pad_done", "2864": "draw_pixel", "2928": "delay", "2948": "delay_loop", "2960": "small_delay", "2964": "sdelay_loop", "2976": "celebration_delay", "2984": "cdelay_loop"};
+    const ASM_MAP = {"0": "bra main", "72": "leti sp, 0x10000000", "80": "leti r1, 0", "84": "store [p1_score], r1", "88": "store [p2_score], r1", "92": "leti r1, 1", "96": "store [ball_dx], r1", "100": "leti r1, 25", "104": "store [p1_y], r1", "108": "store [p1_old_y], r1", "112": "store [p2_y], r1", "116": "store [p2_old_y], r1", "120": "leti r1, 40", "124": "store [ball_x], r1", "128": "store [ball_old_x], r1", "132": "leti r1, 30", "136": "store [ball_y], r1", "140": "store [ball_old_y], r1", "144": "leti r1, 1", "148": "store [ball_dy], r1", "152": "leti r1, 0", "156": "store [bot_tick], r1", "160": "store [rally_count], r1", "164": "leti r1, 4", "168": "store [bot_target_offset], r1", "172": "load r2, [difficulty]", "176": "leti r3, 1", "180": "beq  r2, r3, set_speed_easy", "184": "leti r3, 2", "188": "beq  r2, r3, set_speed_normal", "192": "leti r3, 3", "196": "beq  r2, r3, set_speed_hard", "200": "leti r1, 3500", "204": "bra  save_speed", "208": "leti r1, 4600", "212": "bra  save_speed", "216": "leti r1, 3800", "220": "bra  save_speed", "224": "leti r1, 2800", "228": "store [current_delay], r1", "232": "call clear_screen", "236": "call draw_borders", "240": "leti r1, 2", "244": "load r2, [p1_y]", "248": "leti r3, 0x00FFFFFF", "268": "call draw_full_paddle", "272": "leti r1, 77", "276": "load r2, [p2_y]", "280": "leti r3, 0xFF00FF00", "300": "call draw_full_paddle", "304": "load r4, [bot_tick]", "308": "addi r4, r4, 1", "312": "store [bot_tick], r4", "316": "leti r1, 0xC0000000", "324": "load r2, [r1]", "328": "leti r4, 2", "332": "beq  r2, r4, handle_key_restart", "336": "leti r4, 11", "340": "beq  r2, r4, handle_key_diff1", "344": "leti r4, 12", "348": "beq  r2, r4, handle_key_diff2", "352": "leti r4, 13", "356": "beq  r2, r4, handle_key_diff3", "360": "leti r4, 14", "364": "beq  r2, r4, handle_key_diff4", "368": "load r3, [p1_y]", "372": "store [p1_old_y], r3", "376": "subi r4, r0, 1", "380": "bne  r2, r4, check_down", "384": "leti r5, 1", "388": "ble  r3, r5, apply_bot", "392": "subi r3, r3, 1", "396": "bra  save_p1", "400": "leti r4, 1", "404": "bne  r2, r4, apply_bot", "408": "leti r5, 49", "412": "bge  r3, r5, apply_bot", "416": "addi r3, r3, 1", "420": "store [p1_y], r3", "424": "load r6, [p2_y]", "428": "store [p2_old_y], r6", "432": "load r1, [ball_dx]", "436": "blez r1, move_ball", "440": "load r1, [ball_x]", "444": "load r2, [ball_y]", "448": "load r4, [ball_dy]", "452": "load r7, [difficulty]", "456": "load r8, [bot_tick]", "460": "leti r9, 1", "464": "bne  r7, r9, check_diff_2", "468": "leti r5, 52", "472": "blt  r1, r5, move_ball", "476": "modi r8, r8, 3", "480": "bnez r8, move_ball", "484": "mov  r7, r2", "488": "bra  bot_track", "492": "leti r9, 2", "496": "bne  r7, r9, check_diff_3", "500": "leti r5, 35", "504": "blt  r1, r5, move_ball", "508": "modi r8, r8, 2", "512": "bnez r8, move_ball", "516": "call predict_landing", "520": "bra  bot_track", "524": "leti r9, 3", "528": "bne  r7, r9, check_diff_4", "532": "leti r5, 15", "536": "blt  r1, r5, move_ball", "540": "call predict_landing", "544": "bra  bot_track", "548": "call predict_landing", "552": "load r9, [bot_target_offset]", "556": "add  r8, r6, r9", "560": "blt  r7, r8, bot_up", "564": "bgt  r7, r8, bot_down", "568": "bra  move_ball", "572": "leti r5, 1", "576": "ble  r6, r5, move_ball", "580": "subi r6, r6, 1", "584": "bra  save_bot", "588": "leti r5, 49", "592": "bge  r6, r5, move_ball", "596": "addi r6, r6, 1", "600": "store [p2_y], r6", "604": "bra  move_ball", "608": "push lr", "616": "push r11", "624": "push r12", "632": "push r5", "640": "push r8", "648": "mov  r11, r1", "652": "mov  r12, r2", "656": "mov  r5, r4", "660": "beqz r5, pred_done", "664": "leti r8, 76", "668": "bge  r11, r8, pred_done", "672": "addi r11, r11, 1", "676": "add  r12, r12, r5", "680": "leti r8, 1", "684": "bgt  r12, r8, pred_check_bot", "688": "leti r12, 1", "692": "bltz r5, pred_bounce_top", "696": "bra  pred_loop", "700": "leti r5, 1", "704": "bra  pred_loop", "708": "leti r8, 58", "712": "blt  r12, r8, pred_loop", "716": "leti r12, 58", "720": "bgtz r5, pred_bounce_bot", "724": "bra  pred_loop", "728": "subi r5, r0, 1", "732": "bra  pred_loop", "736": "mov  r7, r12", "740": "pop  r8", "748": "pop  r5", "756": "pop  r12", "764": "pop  r11", "772": "pop  lr", "780": "ret", "784": "load r1, [ball_x]", "788": "load r2, [ball_y]", "792": "store [ball_old_x], r1", "796": "store [ball_old_y], r2", "800": "load r3, [ball_dx]", "804": "load r4, [ball_dy]", "808": "add  r1, r1, r3", "812": "add  r2, r2, r4", "816": "leti r5, 1", "820": "bgt  r2, r5, check_wall_bottom", "824": "leti r2, 1", "828": "bltz r4, bounce_down", "832": "bra  check_collisions", "836": "leti r4, 1", "840": "store [ball_dy], r4", "844": "bra  check_collisions", "848": "leti r5, 58", "852": "blt  r2, r5, check_collisions", "856": "leti r2, 58", "860": "bgtz r4, bounce_up", "864": "bra  check_collisions", "868": "subi r4, r0, 1", "872": "store [ball_dy], r4", "876": "bgtz r3, check_paddle_right", "880": "leti r5, 3", "884": "bgt  r1, r5, render_frame", "888": "leti r5, 2", "892": "blt  r1, r5, check_goal_left", "896": "load r6, [p1_y]", "900": "subi r7, r6, 1", "904": "blt  r2, r7, check_goal_left", "908": "addi r7, r6, 10", "912": "bgt  r2, r7, check_goal_left", "916": "leti r3, 1", "920": "store [ball_dx], r3", "924": "leti r1, 4", "928": "sub  r8, r2, r6", "932": "leti r9, 2", "936": "ble  r8, r9, p1_slice_top", "940": "leti r9, 7", "944": "bge  r8, r9, p1_slice_bot", "948": "leti r4, 0", "952": "bra  save_p1_dy", "956": "subi r4, r0, 1", "960": "bra  save_p1_dy", "964": "leti r4, 1", "968": "store [ball_dy], r4", "972": "call on_rally_hit", "976": "load r8, [bot_tick]", "980": "load r9, [ball_y]", "984": "muli r9, r9, 3", "988": "add  r8, r8, r9", "992": "modi r8, r8, 3", "996": "leti r9, 0", "1000": "beq  r8, r9, pick_bot_top", "1004": "leti r9, 1", "1008": "beq  r8, r9, pick_bot_bot", "1012": "leti r9, 4", "1016": "bra  set_bot_offset", "1020": "leti r9, 1", "1024": "bra  set_bot_offset", "1028": "leti r9, 7", "1032": "store [bot_target_offset], r9", "1036": "bra  render_frame", "1040": "blez r1, player_loses_goal", "1044": "bra  render_frame", "1048": "leti r5, 76", "1052": "blt  r1, r5, render_frame", "1056": "leti r5, 77", "1060": "bgt  r1, r5, check_goal_right", "1064": "load r6, [p2_y]", "1068": "subi r7, r6, 1", "1072": "blt  r2, r7, check_goal_right", "1076": "addi r7, r6, 10", "1080": "bgt  r2, r7, check_goal_right", "1084": "subi r3, r0, 1", "1088": "store [ball_dx], r3", "1092": "leti r1, 75", "1096": "sub  r8, r2, r6", "1100": "leti r9, 2", "1104": "ble  r8, r9, p2_slice_top", "1108": "leti r9, 7", "1112": "bge  r8, r9, p2_slice_bot", "1116": "leti r4, 0", "1120": "bra  save_p2_dy", "1124": "subi r4, r0, 1", "1128": "bra  save_p2_dy", "1132": "leti r4, 1", "1136": "store [ball_dy], r4", "1140": "call on_rally_hit", "1144": "bra  render_frame", "1148": "leti r5, 79", "1152": "bge  r1, r5, ai_loses_goal", "1156": "store [ball_x], r1", "1160": "store [ball_y], r2", "1164": "load r1, [ball_old_x]", "1168": "load r2, [ball_old_y]", "1172": "leti r3, 0x00000000", "1176": "call draw_pixel", "1180": "leti r1, 2", "1184": "load r2, [p1_old_y]", "1188": "load r3, [p1_y]", "1192": "leti r4, 0x00FFFFFF", "1212": "call update_paddle_ends", "1216": "leti r1, 77", "1220": "load r2, [p2_old_y]", "1224": "load r3, [p2_y]", "1228": "leti r4, 0xFF00FF00", "1248": "call update_paddle_ends", "1252": "load r1, [ball_x]", "1256": "load r2, [ball_y]", "1260": "leti r3, 0xFFFF0000", "1268": "call draw_pixel", "1272": "call delay", "1276": "bra  game_loop", "1280": "store [ball_x], r1", "1284": "store [ball_y], r2", "1288": "load r1, [ball_old_x]", "1292": "load r2, [ball_old_y]", "1296": "leti r3, 0x00000000", "1300": "call draw_pixel", "1304": "load r1, [ball_x]", "1308": "load r2, [ball_y]", "1312": "leti r3, 0xFFFF0000", "1320": "call draw_pixel", "1324": "leti r1, 0xFF000000", "1332": "call flash_screen", "1336": "call celebration_delay", "1340": "load r6, [p2_score]", "1344": "addi r6, r6, 1", "1348": "store [p2_score], r6", "1352": "leti r7, 3", "1356": "bge  r6, r7, match_lost", "1360": "subi r1, r0, 1", "1364": "store [ball_dx], r1", "1368": "bra  serve_round", "1372": "leti r1, 0xFF000000", "1380": "call flash_screen", "1384": "bra  game_over_wait", "1388": "store [ball_x], r1", "1392": "store [ball_y], r2", "1396": "load r1, [ball_old_x]", "1400": "load r2, [ball_old_y]", "1404": "leti r3, 0x00000000", "1408": "call draw_pixel", "1412": "load r1, [ball_x]", "1416": "load r2, [ball_y]", "1420": "leti r3, 0xFFFF0000", "1428": "call draw_pixel", "1432": "leti r1, 0x00FF0000", "1440": "call flash_screen", "1444": "call celebration_delay", "1448": "load r6, [p1_score]", "1452": "addi r6, r6, 1", "1456": "store [p1_score], r6", "1460": "leti r7, 3", "1464": "bge  r6, r7, match_won", "1468": "leti r1, 1", "1472": "store [ball_dx], r1", "1476": "bra  serve_round", "1480": "leti r1, 0x00FF0000", "1488": "call flash_screen", "1492": "bra  game_over_wait", "1496": "push lr", "1504": "push r6", "1512": "push r7", "1520": "load r6, [difficulty]", "1524": "leti r7, 4", "1528": "bne  r6, r7, rally_done", "1532": "load r6, [current_delay]", "1536": "leti r7, 800", "1540": "ble  r6, r7, rally_done", "1544": "subi r6, r6, 200", "1548": "store [current_delay], r6", "1552": "pop  r7", "1560": "pop  r6", "1568": "pop  lr", "1576": "ret", "1580": "call debounce_key", "1584": "bra  start_match", "1588": "leti r5, 1", "1592": "store [difficulty], r5", "1596": "call debounce_key", "1600": "bra  start_match", "1604": "leti r5, 2", "1608": "store [difficulty], r5", "1612": "call debounce_key", "1616": "bra  start_match", "1620": "leti r5, 3", "1624": "store [difficulty], r5", "1628": "call debounce_key", "1632": "bra  start_match", "1636": "leti r5, 4", "1640": "store [difficulty], r5", "1644": "call debounce_key", "1648": "bra  start_match", "1652": "leti r1, 0xC0000000", "1660": "load r2, [r1]", "1664": "beqz r2, go_idle", "1668": "leti r4, 11", "1672": "blt  r2, r4, go_restart", "1676": "leti r4, 14", "1680": "bgt  r2, r4, go_restart", "1684": "subi r5, r2, 10", "1688": "store [difficulty], r5", "1692": "call debounce_key", "1696": "bra  start_match", "1700": "call small_delay", "1704": "bra  game_over_wait", "1708": "push lr", "1716": "push r1", "1724": "push r2", "1732": "leti r1, 0xC0000000", "1740": "load r2, [r1]", "1744": "bnez r2, debounce_loop", "1748": "pop  r2", "1756": "pop  r1", "1764": "pop  lr", "1772": "ret", "1776": "push r1", "1784": "push r2", "1792": "push r3", "1800": "leti r1, 0xB0000000", "1808": "leti r2, 0xB0004B00", "1820": "leti r3, 0", "1824": "bge  r1, r2, clear_done", "1828": "store [r1], r3", "1832": "addi r1, r1, 4", "1836": "bra  clear_loop", "1840": "pop  r3", "1848": "pop  r2", "1856": "pop  r1", "1864": "ret", "1868": "push lr", "1876": "push r6", "1884": "push r7", "1892": "push r8", "1900": "push r9", "1908": "leti r6, 0", "1912": "leti r7, 80", "1916": "bge  r6, r7, border_scores", "1920": "mov  r1, r6", "1924": "leti r2, 0", "1928": "leti r3, 0x22222200", "1940": "call draw_pixel", "1944": "mov  r1, r6", "1948": "leti r2, 59", "1952": "leti r3, 0x22222200", "1964": "call draw_pixel", "1968": "addi r6, r6, 1", "1972": "bra  border_loop", "1976": "load r8, [p1_score]", "1980": "leti r1, 10", "1984": "leti r2, 0", "1988": "leti r3, 0x33333300", "2000": "leti r7, 1", "2004": "blt  r8, r7, p1_draw_pip1", "2008": "leti r3, 0x00FFFFFF", "2028": "call draw_pixel", "2032": "leti r1, 12", "2036": "leti r2, 0", "2040": "leti r3, 0x33333300", "2052": "leti r7, 2", "2056": "blt  r8, r7, p1_draw_pip2", "2060": "leti r3, 0x00FFFFFF", "2080": "call draw_pixel", "2084": "leti r1, 14", "2088": "leti r2, 0", "2092": "leti r3, 0x33333300", "2104": "leti r7, 3", "2108": "blt  r8, r7, p1_draw_pip3", "2112": "leti r3, 0x00FFFFFF", "2132": "call draw_pixel", "2136": "leti r1, 37", "2140": "leti r2, 0", "2144": "leti r3, 0x00FF0000", "2152": "call draw_pixel", "2156": "load r8, [difficulty]", "2160": "leti r7, 2", "2164": "blt  r8, r7, border_p2_scores", "2168": "leti r1, 39", "2172": "leti r2, 0", "2176": "leti r3, 0x00FFFFFF", "2196": "call draw_pixel", "2200": "leti r7, 3", "2204": "blt  r8, r7, border_p2_scores", "2208": "leti r1, 41", "2212": "leti r2, 0", "2216": "leti r3, 0xFFFF0000", "2224": "call draw_pixel", "2228": "leti r7, 4", "2232": "blt  r8, r7, border_p2_scores", "2236": "leti r1, 43", "2240": "leti r2, 0", "2244": "leti r3, 0xFF000000", "2252": "call draw_pixel", "2256": "load r8, [p2_score]", "2260": "leti r1, 65", "2264": "leti r2, 0", "2268": "leti r3, 0x33333300", "2280": "leti r7, 1", "2284": "blt  r8, r7, p2_draw_pip1", "2288": "leti r3, 0xFF00FF00", "2308": "call draw_pixel", "2312": "leti r1, 67", "2316": "leti r2, 0", "2320": "leti r3, 0x33333300", "2332": "leti r7, 2", "2336": "blt  r8, r7, p2_draw_pip2", "2340": "leti r3, 0xFF00FF00", "2360": "call draw_pixel", "2364": "leti r1, 69", "2368": "leti r2, 0", "2372": "leti r3, 0x33333300", "2384": "leti r7, 3", "2388": "blt  r8, r7, p2_draw_pip3", "2392": "leti r3, 0xFF00FF00", "2412": "call draw_pixel", "2416": "pop  r9", "2424": "pop  r8", "2432": "pop  r7", "2440": "pop  r6", "2448": "pop  lr", "2456": "ret", "2460": "push lr", "2468": "push r6", "2476": "push r7", "2484": "mov  r6, r1", "2488": "leti r7, 0", "2492": "leti r8, 80", "2496": "bge  r7, r8, flash_done", "2500": "mov  r1, r7", "2504": "leti r2, 0", "2508": "mov  r3, r6", "2512": "call draw_pixel", "2516": "mov  r1, r7", "2520": "leti r2, 59", "2524": "mov  r3, r6", "2528": "call draw_pixel", "2532": "addi r7, r7, 1", "2536": "bra  flash_loop", "2540": "pop  r7", "2548": "pop  r6", "2556": "pop  lr", "2564": "ret", "2568": "push lr", "2576": "push r6", "2584": "push r7", "2592": "push r8", "2600": "push r9", "2608": "beq  r2, r3, ends_done", "2612": "blt  r3, r2, paddle_moved_up", "2616": "mov  r6, r1", "2620": "mov  r7, r2", "2624": "mov  r8, r3", "2628": "mov  r9, r4", "2632": "mov  r1, r6", "2636": "mov  r2, r7", "2640": "leti r3, 0x00000000", "2644": "call draw_pixel", "2648": "mov  r1, r6", "2652": "addi r2, r8, 9", "2656": "mov  r3, r9", "2660": "call draw_pixel", "2664": "bra  ends_done", "2668": "mov  r6, r1", "2672": "mov  r7, r2", "2676": "mov  r8, r3", "2680": "mov  r9, r4", "2684": "mov  r1, r6", "2688": "mov  r2, r8", "2692": "mov  r3, r9", "2696": "call draw_pixel", "2700": "mov  r1, r6", "2704": "addi r2, r7, 9", "2708": "leti r3, 0x00000000", "2712": "call draw_pixel", "2716": "pop  r9", "2724": "pop  r8", "2732": "pop  r7", "2740": "pop  r6", "2748": "pop  lr", "2756": "ret", "2760": "push lr", "2768": "push r6", "2776": "push r7", "2784": "push r8", "2792": "mov  r6, r1", "2796": "mov  r7, r2", "2800": "addi r8, r2, 10", "2804": "bge  r7, r8, full_pad_done", "2808": "mov  r1, r6", "2812": "mov  r2, r7", "2816": "call draw_pixel", "2820": "addi r7, r7, 1", "2824": "bra  full_pad_loop", "2828": "pop  r8", "2836": "pop  r7", "2844": "pop  r6", "2852": "pop  lr", "2860": "ret", "2864": "push r4", "2872": "push r5", "2880": "muli r4, r1, 4", "2884": "muli r5, r2, 320", "2888": "add  r4, r5, r4", "2892": "leti r5, 0xB0000000", "2900": "add  r4, r5, r4", "2904": "store [r4], r3", "2908": "pop  r5", "2916": "pop  r4", "2924": "ret", "2928": "load r10, [current_delay]", "2932": "load r11, [ball_dy]", "2936": "bnez r11, delay_loop", "2940": "muli r10, r10, 7", "2944": "divi r10, r10, 10", "2948": "subi r10, r10, 1", "2952": "bgtz r10, delay_loop", "2956": "ret", "2960": "leti r10, 2000", "2964": "subi r10, r10, 1", "2968": "bgtz r10, sdelay_loop", "2972": "ret", "2976": "leti r10, 80000", "2984": "subi r10, r10, 1", "2988": "bgtz r10, cdelay_loop", "2992": "ret"};
+
+    const TYPE1 = ["add","sub","mul","div","mod","or","and","xor","lsl","lsr","asr","slt","sltu"];
+    const TYPE2 = ["addi","subi","muli","divi","modi","ori","andi","xori","lsli","lsri","asri","slti","sltiu"];
+    const TYPE3 = ["beq","bne","blt","bge","bltu","bgeu"];
+    const REG_LABELS = ["R0 (zero)","R1","R2","R3","R4","R5","R6","R7","R8","R9","R10","R11","R12","R13 (SP)","R14 (LR)","R15 (PC)"];
+
+    const canvas = document.getElementById('vram');
+    const ctx = canvas.getContext('2d');
+    const imgData = ctx.createImageData(80, 60);
+    for (let i = 3; i < imgData.data.length; i += 4) imgData.data[i] = 255;
+
+    // Memory Subsystem: Low RAM (64 KB @ 0x00000000) + High Stack (64 KB @ 0x0FFF0000)
+    const lowRam = new DataView(new ArrayBuffer(65536));
+    const highStack = new DataView(new ArrayBuffer(65536));
+    const vramWords = new Uint32Array(80 * 60);
+    const regs = new Uint32Array(16);
+
+    let keyState = 0;
+    let totalInstr = 0;
+    let vramWrites = 0;
+    let running = true;
+    let vramDirty = true;
+
+    const s32 = (x) => (x | 0);
+    const u32 = (x) => (x >>> 0);
+
+    function resetCPU() {
+      new Uint8Array(lowRam.buffer).fill(0);
+      new Uint8Array(highStack.buffer).fill(0);
+      vramWords.fill(0);
+      for (let i = 0; i < 80 * 60; i++) {
+        const p = i * 4;
+        imgData.data[p] = 0; imgData.data[p+1] = 0; imgData.data[p+2] = 0; imgData.data[p+3] = 255;
+      }
+      for (let i = 0; i < ROM_WORDS.length; i++) {
+        lowRam.setUint32(i * 4, ROM_WORDS[i] >>> 0, false);
+      }
+      regs.fill(0);
+      totalInstr = 0;
+      vramWrites = 0;
+      vramDirty = true;
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function busRead32(addr) {
+      addr = addr >>> 0;
+      if (addr < 0x00010000) return lowRam.getUint32(addr, false);
+      if (addr >= 0x0FFF0000 && addr <= 0x0FFFFFFC) return highStack.getUint32(addr - 0x0FFF0000, false);
+      if (addr >= 0xA0000000 && addr < 0xA0000100) {
+        const now = new Date();
+        const off = addr - 0xA0000000;
+        if (off === 0) return now.getSeconds();
+        if (off === 4) return now.getMinutes();
+        if (off === 8) return now.getHours();
+        return 0;
+      }
+      if (addr >= 0xB0000000 && addr < 0xB0004B00) {
+        return vramWords[(addr - 0xB0000000) >>> 2];
+      }
+      if (addr >= 0xC0000000 && addr < 0xC0000100) {
+        return keyState >>> 0;
+      }
+      return 0;
+    }
+
+    function busWrite32(addr, val) {
+      addr = addr >>> 0;
+      val = val >>> 0;
+      if (addr < 0x00010000) {
+        lowRam.setUint32(addr, val, false);
+        return;
+      }
+      if (addr >= 0x0FFF0000 && addr <= 0x0FFFFFFC) {
+        highStack.setUint32(addr - 0x0FFF0000, val, false);
+        return;
+      }
+      if (addr >= 0xB0000000 && addr < 0xB0004B00) {
+        const idx = (addr - 0xB0000000) >>> 2;
+        vramWords[idx] = val;
+        const p = idx * 4;
+        imgData.data[p]   = (val >>> 24) & 0xFF;
+        imgData.data[p+1] = (val >>> 16) & 0xFF;
+        imgData.data[p+2] = (val >>> 8) & 0xFF;
+        vramDirty = true;
+        vramWrites++;
+      }
+    }
+
+    function aluExec(op, x, y) {
+      switch (op) {
+        case 0: return u32(x + y);
+        case 1: return u32(x - y);
+        case 2: return u32(Math.imul(x, y));
+        case 3: return y === 0 ? 0 : u32(Math.floor(s32(x) / s32(y)));
+        case 4: {
+          if (y === 0) return 0;
+          const sx = s32(x), sy = s32(y);
+          return u32(sx - Math.floor(sx / sy) * sy);
+        }
+        case 5: return u32(x | y);
+        case 6: return u32(x & y);
+        case 7: return u32(x ^ y);
+        case 8: return (y >>> 0) < 32 ? u32(x << y) : 0;
+        case 9: return (y >>> 0) < 32 ? u32(x >>> y) : 0;
+        case 10: return (y >>> 0) < 32 ? u32(s32(x) >> y) : (s32(x) < 0 ? 0xFFFFFFFF : 0);
+        case 11: return s32(x) < s32(y) ? 1 : 0;
+        case 12: return u32(x) < u32(y) ? 1 : 0;
+      }
+      return 0;
+    }
+
+    function stepCPU() {
+      const pc = regs[15];
+      const ir = busRead32(pc);
+      const ty = (ir >>> 28) & 0xF;
+      const op = (ir >>> 24) & 0xF;
+      const rd = (ir >>> 20) & 0xF;
+      const rs = (ir >>> 16) & 0xF;
+      let imm = ir & 0xFFFF;
+      if (imm >= 0x8000) imm -= 0x10000;
+
+      if (ty === 1) {
+        const rs2 = (ir >>> 12) & 0xF;
+        const res = aluExec(op, regs[rs], regs[rs2]);
+        if (rd !== 0) regs[rd] = res;
+        if (rd !== 15) regs[15] = u32(pc + 4);
+      } else if (ty === 2) {
+        const res = aluExec(op, regs[rs], imm);
+        if (rd !== 0) regs[rd] = res;
+        if (rd !== 15) regs[15] = u32(pc + 4);
+      } else if (ty === 3) {
+        const a = regs[rd], b = regs[rs];
+        let take = false;
+        if (op === 0) take = (a === b);
+        else if (op === 1) take = (a !== b);
+        else if (op === 2) take = (s32(a) < s32(b));
+        else if (op === 3) take = (s32(a) >= s32(b));
+        else if (op === 4) take = (a < b);
+        else if (op === 5) take = (a >= b);
+        regs[15] = u32(pc + (take ? imm : 4));
+      } else if (ty === 4) {
+        if (op === 0) {
+          const val = busRead32(u32(regs[rs] + imm));
+          if (rd !== 0) regs[rd] = val;
+          if (rd !== 15) regs[15] = u32(pc + 4);
+        } else {
+          busWrite32(u32(regs[rd] + imm), regs[rs]);
+          regs[15] = u32(pc + 4);
+        }
+      } else if (ty === 5) {
+        const nextPc = u32(pc + 4);
+        const target = u32(regs[rs] + imm);
+        if (rd !== 0) regs[rd] = nextPc;
+        regs[15] = target;
+      }
+      regs[0] = 0;
+      totalInstr++;
+    }
+
+    // Build Register DOM once
+    const regGrid = document.getElementById('reg-grid');
+    const regHexEls = [], regDecEls = [];
+    for (let i = 0; i < 16; i++) {
+      const row = document.createElement('div');
+      row.className = 'reg-row';
+      row.innerHTML = `<span class="reg-name">${REG_LABELS[i]}</span><span class="reg-hex" id="rh-${i}">00000000</span><span class="reg-dec" id="rd-${i}">0</span>`;
+      regGrid.appendChild(row);
+      regHexEls.push(row.querySelector('.reg-hex'));
+      regDecEls.push(row.querySelector('.reg-dec'));
+    }
+
+    function findClosestSymbol(pc) {
+      let bestName = "entry", bestAddr = 0;
+      for (const k in SYMBOLS) {
+        const a = parseInt(k, 10);
+        if (a <= pc && a >= bestAddr) { bestAddr = a; bestName = SYMBOLS[k]; }
+      }
+      const diff = pc - bestAddr;
+      return diff === 0 ? `<${bestName}>` : `<${bestName}+0x${diff.toString(16)}>`;
+    }
+
+    function decodeFallback(ir) {
+      const ty = (ir >>> 28) & 0xF, op = (ir >>> 24) & 0xF;
+      const rd = (ir >>> 20) & 0xF, rs = (ir >>> 16) & 0xF, rs2 = (ir >>> 12) & 0xF;
+      let imm = ir & 0xFFFF; if (imm >= 0x8000) imm -= 0x10000;
+      if (ty === 1) return `${TYPE1[op] || 'alu'} r${rd}, r${rs}, r${rs2}`;
+      if (ty === 2) return `${TYPE2[op] || 'alui'} r${rd}, r${rs}, ${imm}`;
+      if (ty === 3) return `${TYPE3[op] || 'br'} r${rd}, r${rs}, ${imm}`;
+      if (ty === 4) return op === 0 ? `load r${rd}, [r${rs}+${imm}]` : `store [r${rd}+${imm}], r${rs}`;
+      if (ty === 5) return `jal r${rd}, [r${rs}+${imm}]`;
+      return `.word 0x${ir.toString(16).padStart(8,'0')}`;
+    }
+
+    function refreshInspector() {
+      const pc = regs[15];
+      const ir = busRead32(pc);
+      document.getElementById('st-instr').textContent = totalInstr.toLocaleString();
+      document.getElementById('st-vram').textContent = vramWrites.toLocaleString();
+      document.getElementById('dbg-sym').textContent = findClosestSymbol(pc);
+      document.getElementById('dbg-ir').textContent = `PC=0x${pc.toString(16).padStart(8,'0')} · IR=0x${ir.toString(16).padStart(8,'0')}`;
+      document.getElementById('dbg-asm').textContent = ASM_MAP[String(pc)] || decodeFallback(ir);
+
+      for (let i = 0; i < 16; i++) {
+        regHexEls[i].textContent = regs[i].toString(16).padStart(8, '0');
+        regDecEls[i].textContent = String(s32(regs[i]));
+      }
+
+      const diff = busRead32(0x0004);
+      const p1 = busRead32(0x0010);
+      const p2 = busRead32(0x0014);
+      document.getElementById('score-pill').textContent = `P1: ${p1} · AI: ${p2} (Diff ${diff})`;
+    }
+
+    // Keyboard & On-Screen Button MMIO Wiring
+    const KEY_MAP = {
+      ArrowUp: -1, KeyW: -1,
+      ArrowDown: 1, KeyS: 1,
+      KeyR: 2, Space: 2, Enter: 2,
+      Digit1: 11, Numpad1: 11,
+      Digit2: 12, Numpad2: 12,
+      Digit3: 13, Numpad3: 13,
+      Digit4: 14, Numpad4: 14
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code in KEY_MAP) {
+        e.preventDefault();
+        keyState = KEY_MAP[e.code];
+      }
+    }, { passive: false });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code in KEY_MAP) {
+        e.preventDefault();
+        keyState = 0;
+      }
+    });
+
+    document.querySelectorAll('.pad-btn').forEach((btn) => {
+      const code = parseInt(btn.dataset.mmio, 10);
+      const press = (e) => { e.preventDefault(); keyState = code; btn.classList.add('held'); };
+      const release = () => { keyState = 0; btn.classList.remove('held'); };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    const btnRun = document.getElementById('btn-run');
+    const lblState = document.getElementById('cpu-state-lbl');
+    function setRunState(next) {
+      running = next;
+      btnRun.textContent = running ? '⏸ Pause CPU' : '▶ Resume CPU';
+      btnRun.classList.toggle('active', running);
+      lblState.textContent = running ? 'RUNNING' : 'HALTED (STEP MODE)';
+      lblState.style.color = running ? '#34d399' : '#fbbf24';
+      document.getElementById('st-mips').textContent = running ? '~240k/s' : 'STEP';
+    }
+
+    btnRun.addEventListener('click', () => setRunState(!running));
+    document.getElementById('btn-step').addEventListener('click', () => {
+      setRunState(false);
+      stepCPU();
+      if (vramDirty) { ctx.putImageData(imgData, 0, 0); vramDirty = false; }
+      refreshInspector();
+    });
+    document.getElementById('btn-frame').addEventListener('click', () => {
+      setRunState(false);
+      for (let i = 0; i < 1000; i++) stepCPU();
+      if (vramDirty) { ctx.putImageData(imgData, 0, 0); vramDirty = false; }
+      refreshInspector();
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      resetCPU();
+      refreshInspector();
+    });
+
+    resetCPU();
+    let uiTick = 0;
+    function frameLoop() {
+      if (running) {
+        // ~4,000 SCAT instructions per 60 Hz frame = ~240,000 IPS (exact hardware match speed)
+        for (let i = 0; i < 4000; i++) stepCPU();
+        if (vramDirty) {
+          ctx.putImageData(imgData, 0, 0);
+          vramDirty = false;
+        }
+        if ((++uiTick & 1) === 0) refreshInspector();
+      }
+      requestAnimationFrame(frameLoop);
+    }
+    refreshInspector();
+    requestAnimationFrame(frameLoop);
+  </script>
+</body>
+</html>

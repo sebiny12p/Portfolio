@@ -59,7 +59,7 @@ A fast-paced retro Pong arcade game built from scratch in 100% pure 32-bit RISC 
 
 - **Role:** Sole developer
 - **Tech:** 32-bit RISC Assembly (SCAT ISA), Computer Architecture, MMIO, Framebuffer Graphics
-- **Source:** [GitHub repository](https://github.com/sebiny12p/The-Assembly-of-Pongs)
+- **Links:** [**▶ Run Live 32-Bit RISC CPU Emulator & Debugger (Browser)**](https://sebiny12p.github.io/Portfolio/play/assembly-pong/) · [GitHub repository](https://github.com/sebiny12p/The-Assembly-of-Pongs)
 
 #### The Harvest Effect — Sci-Fi Farming Game
 
