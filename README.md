@@ -38,7 +38,7 @@ A procedural 3D rail-grinding action shooter built in C++20 and Raylib 5.0 for W
 - **Engineering Highlights:** `120 Hz` fixed-timestep physics accumulator, zero runtime heap allocations via static pools, custom 32-bit `highp` GLSL ES shaders (solving mobile GPU depth quantization + procedural 3-point facial lighting, blinking & eye saccades), and a standalone CLI Android NDK APK toolchain
 - **Role:** Sole developer
 - **Tech:** C++20, Raylib 5.0, OpenGL / OpenGL ES, WebAssembly (Emscripten), GLSL, CMake, Android NDK
-- **Links:** [**▶ Play in Browser (WebAssembly)**](https://sebiny12p.github.io/Portfolio/play/railfinity/) · [GitHub repository](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity) · [Download v1.0 (Windows `.zip` & Android `.apk`)](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0)
+- **Links:** [**▶ Play in Browser (WebAssembly)**](https://sebiny12p.github.io/Portfolio/play/railfinity/) · [Architecture Case Study](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/blob/main/ARCHITECTURE.md) · [GitHub repository](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity) · [Download v1.0 (Windows `.zip` & Android `.apk`)](https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0)
 
 ![Ratchet & Clank: Railfinity Gameplay](assets/railfinity.gif)
 
@@ -49,7 +49,7 @@ An arcade action flight game built in C++20 and Raylib 5.0 for Windows and Andro
 - **Engineering Highlights:** Deterministic `120 Hz` fixed-timestep loop, `PCG32` seeded PRNG, zero-allocation object pools (1,024 particle nodes), display-scaled multi-tier `Roboto` font rasterization, and Windows / Android `arm64-v8a` parity
 - **Role:** Sole developer
 - **Tech:** C++20, Raylib 5.0, OpenGL / OpenGL ES, WebAssembly (Emscripten), Miniaudio, CMake, Android NDK
-- **Links:** [**▶ Play in Browser (WebAssembly)**](https://sebiny12p.github.io/Portfolio/play/flappy-ghost/) · [GitHub repository](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost) · [Download v1.0 (Windows `.zip` & Android `.apk`)](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0)
+- **Links:** [**▶ Play in Browser (WebAssembly)**](https://sebiny12p.github.io/Portfolio/play/flappy-ghost/) · [Architecture Case Study](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/blob/main/ARCHITECTURE.md) · [GitHub repository](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost) · [Download v1.0 (Windows `.zip` & Android `.apk`)](https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0)
 
 ![Destiny: The Flappy Ghost Gameplay](assets/flappy_ghost.gif)
 
