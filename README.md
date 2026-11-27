@@ -1,6 +1,6 @@
 # Sebastian Paris
 
-2nd-year B.Sc. Computer Engineering student at **Politehnica University of Bucharest** (English-taught track) & **Erasmus+ / INSA Lyon & INRIA** research exchange student. I build games, real-time C++20 simulations, and backend/web systems under **Sebiny Labs**.
+B.Sc. Computer Engineering student at **Politehnica University of Bucharest** (English-taught track) and indie developer behind **Sebiny Labs**. I build commercial and arcade games, real-time C++20 simulations, and full-stack web software.
 
 - **Live Portfolio Website:** [sebiny12p.github.io/Portfolio](https://sebiny12p.github.io/Portfolio/)
 - **GitHub:** [@sebiny12p](https://github.com/sebiny12p)
