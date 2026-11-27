@@ -510,21 +510,22 @@
       color: var(--text-soft);
     }
 
-    /* Wide Card Layout for Flagship Web App */
-    .card.wide .card-body {
+    /* Featured Split Card (Media Left + Content Right) */
+    .card.wide {
+      grid-column: span 2;
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 24px;
-      align-items: center;
+      grid-template-columns: 1.12fr 1fr;
     }
-    .card.wide .card-footer {
-      margin-top: 0;
-      padding-top: 0;
-      align-items: flex-end;
-      text-align: right;
+    .card.wide .card-media {
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 270px;
     }
-    .card.wide .card-links {
-      justify-content: flex-end;
+    .card.wide .card-body {
+      padding: 26px 28px;
+      justify-content: center;
     }
 
     /* Quiet Footer */
@@ -554,10 +555,8 @@
 
     @media (max-width: 820px) {
       .projects-grid { grid-template-columns: 1fr; }
-      .card.wide { grid-column: span 1; }
-      .card.wide .card-body { grid-template-columns: 1fr; gap: 14px; }
-      .card.wide .card-footer { align-items: flex-start; text-align: left; padding-top: 10px; }
-      .card.wide .card-links { justify-content: flex-start; }
+      .card.wide { grid-column: span 1; grid-template-columns: 1fr; }
+      .card.wide .card-media { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 9; min-height: unset; }
     }
     @media (max-width: 600px) {
       .brand span { display: none; }
@@ -633,10 +632,10 @@
 
       <div class="projects-grid">
 
-        <!-- 1. Sebio -->
-        <article class="card" data-cat="games">
+        <!-- 1. Sebio (Featured Wide) -->
+        <article class="card wide" data-cat="games">
           <div class="card-media">
-            <a href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener">
+            <a href="https://youtu.be/CZwlIhsXjdo" target="_blank" rel="noopener" style="display:block;width:100%;height:100%;">
               <img src="https://img.youtube.com/vi/CZwlIhsXjdo/maxresdefault.jpg" alt="Sebio trailer thumbnail" loading="eager" />
             </a>
           </div>
@@ -656,7 +655,29 @@
           </div>
         </article>
 
-        <!-- 2. Railfinity -->
+        <!-- 2. Playfinder -->
+        <article class="card" data-cat="web">
+          <div class="card-media">
+            <a href="https://playfinder.club/" target="_blank" rel="noopener" style="display:block;width:100%;height:100%;">
+              <img src="assets/playfinder.png" alt="Playfinder web platform" loading="eager" />
+            </a>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Playfinder</h3>
+            <p class="card-desc">
+              Game discovery and library platform that syncs Steam, Xbox, PlayStation, Epic, GOG, and Nintendo accounts, shapes picks around session time and mood, and includes a real-time multiplayer arcade (including Wardle).
+            </p>
+            <div class="card-footer">
+              <div class="tech-line">Node.js · Express · SQLite · Server-Sent Events · JavaScript</div>
+              <div class="card-links">
+                <a class="link-btn play" href="https://playfinder.club/" target="_blank" rel="noopener">Visit playfinder.club</a>
+                <a class="link-btn" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle Source</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Railfinity -->
         <article class="card" data-cat="games" data-playable="true">
           <div class="card-media">
             <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity gameplay" loading="eager" />
@@ -677,7 +698,7 @@
           </div>
         </article>
 
-        <!-- 3. Flappy Ghost -->
+        <!-- 4. Flappy Ghost -->
         <article class="card" data-cat="games" data-playable="true">
           <div class="card-media">
             <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost gameplay" loading="lazy" />
@@ -698,7 +719,26 @@
           </div>
         </article>
 
-        <!-- 4. Drone Swarm Simulation -->
+        <!-- 5. Scrolls of Agora -->
+        <article class="card" data-cat="systems">
+          <div class="card-media">
+            <img src="assets/scrolls_agora.png" alt="Scrolls of Agora regional exchange and ledger UI" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">Scrolls of Agora</h3>
+            <p class="card-desc">
+              Multi-hub limit orderbook, sealed-bid auction engine, and double-entry financial ledger across 15 normalized tables, using row-level locking and deterministic lock ordering to prevent race-condition dupes and deadlocks.
+            </p>
+            <div class="card-footer">
+              <div class="tech-line">PostgreSQL 17 · PL/pgSQL · Python · FastAPI · Docker</div>
+              <div class="card-links">
+                <a class="link-btn" href="https://github.com/sebiny12p/Scrolls-of-Agora" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Drone Swarm Simulation -->
         <article class="card" data-cat="systems">
           <div class="card-media">
             <img src="assets/drone_swarm.gif" alt="3D heterogeneous drone swarm simulation" loading="lazy" />
@@ -717,27 +757,13 @@
           </div>
         </article>
 
-        <!-- 5. Playfinder (Wide Card) -->
-        <article class="card wide" data-cat="web">
-          <div class="card-body">
-            <div>
-              <h3 class="card-title" style="margin-bottom:8px;">Playfinder</h3>
-              <p class="card-desc">
-                Game discovery and library platform that syncs Steam, Xbox, PlayStation, Epic, GOG, and Nintendo accounts, shapes picks around session time and mood, and includes a real-time multiplayer arcade (including the open-source word game Wardle).
-              </p>
-            </div>
-            <div class="card-footer">
-              <div class="tech-line">Node.js · Express · SQLite · Server-Sent Events · JavaScript</div>
-              <div class="card-links">
-                <a class="link-btn play" href="https://playfinder.club/" target="_blank" rel="noopener">Visit playfinder.club</a>
-                <a class="link-btn" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle Source</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 6. CIC CDEP -->
+        <!-- 7. CIC CDEP -->
         <article class="card" data-cat="web">
+          <div class="card-media">
+            <a href="https://cic.cdep.ro/" target="_blank" rel="noopener" style="display:block;width:100%;height:100%;">
+              <img src="assets/cic_cdep.png" alt="Chamber of Deputies Visitor Portal" loading="lazy" />
+            </a>
+          </div>
           <div class="card-body">
             <h3 class="card-title">Chamber of Deputies Visitor Portal</h3>
             <p class="card-desc">
@@ -752,24 +778,11 @@
           </div>
         </article>
 
-        <!-- 7. Scrolls of Agora -->
-        <article class="card" data-cat="systems">
-          <div class="card-body">
-            <h3 class="card-title">Scrolls of Agora</h3>
-            <p class="card-desc">
-              Multi-hub limit orderbook, sealed-bid auction engine, and double-entry financial ledger across 15 normalized tables, using row-level locking and deterministic lock ordering to prevent race-condition dupes and deadlocks.
-            </p>
-            <div class="card-footer">
-              <div class="tech-line">PostgreSQL 17 · PL/pgSQL · Python · FastAPI · Docker</div>
-              <div class="card-links">
-                <a class="link-btn" href="https://github.com/sebiny12p/Scrolls-of-Agora" target="_blank" rel="noopener">GitHub</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
         <!-- 8. The Assembly of Pongs -->
         <article class="card" data-cat="games" data-playable="true">
+          <div class="card-media">
+            <img src="assets/assembly_pong.gif" alt="The Assembly of Pongs running on SCAT 32-bit RISC CPU" loading="lazy" />
+          </div>
           <div class="card-body">
             <h3 class="card-title">The Assembly of Pongs</h3>
             <p class="card-desc">
@@ -787,6 +800,9 @@
 
         <!-- 9. The Harvest Effect -->
         <article class="card" data-cat="games">
+          <div class="card-media">
+            <img src="assets/harvest_effect.png" alt="The Harvest Effect Java Swing galaxy map UI" loading="lazy" />
+          </div>
           <div class="card-body">
             <h3 class="card-title">The Harvest Effect</h3>
             <p class="card-desc">
