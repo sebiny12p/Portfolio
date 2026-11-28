@@ -336,6 +336,7 @@
       <span class="badge">SCAT 32-Bit RISC &middot; 80&times;60 VRAM</span>
     </div>
     <div class="h-side">
+      <button class="btn active" type="button" tabindex="-1" id="btn-sfx">Audio: ON</button>
       <a class="btn" tabindex="-1" href="https://github.com/sebiny12p/The-Assembly-of-Pongs/blob/main/pong.asm" target="_blank" rel="noopener">pong.asm</a>
       <a class="btn" tabindex="-1" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -849,6 +850,67 @@
       refreshInspector();
     });
 
+    // Optional Retro Arcade Beep Synth (watches RAM state transitions without modifying ROM)
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let prevBallDx = 1, prevBallDy = 1, prevP1Score = 0, prevP2Score = 0;
+
+    function unlockPongAudio() {
+      if (!sfxEnabled) return;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    window.addEventListener('pointerdown', unlockPongAudio, { capture: true, passive: true });
+    window.addEventListener('keydown', unlockPongAudio, { capture: true, passive: true });
+
+    function playBeep(freq, durSec, gainVal) {
+      if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durSec);
+    }
+
+    document.getElementById('btn-sfx').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      btn.blur();
+      sfxEnabled = !sfxEnabled;
+      btn.textContent = sfxEnabled ? 'Audio: ON' : 'Audio: OFF';
+      btn.classList.toggle('active', sfxEnabled);
+      if (sfxEnabled) unlockPongAudio();
+    });
+
+    function checkBusAudioEvents() {
+      const dx = s32(lowRam.getUint32(0x0038, false));
+      const dy = s32(lowRam.getUint32(0x003C, false));
+      const p1 = lowRam.getUint32(0x0010, false);
+      const p2 = lowRam.getUint32(0x0014, false);
+      if (p1 !== prevP1Score || p2 !== prevP2Score) {
+        if (p1 > prevP1Score) playBeep(660, 0.16, 0.08);
+        else if (p2 > prevP2Score) playBeep(165, 0.22, 0.09);
+        prevP1Score = p1; prevP2Score = p2;
+        prevBallDx = dx; prevBallDy = dy;
+        return;
+      }
+      if (dx !== prevBallDx && dx !== 0 && prevBallDx !== 0) {
+        playBeep(452, 0.055, 0.07); // Classic Atari paddle bounce
+      } else if (dy !== prevBallDy && dy !== 0 && prevBallDy !== 0) {
+        playBeep(226, 0.04, 0.05);  // Top/bottom wall bounce
+      }
+      prevBallDx = dx;
+      prevBallDy = dy;
+    }
+
     resetCPU();
     let uiTick = 0;
     function frameLoop(nowMs) {
@@ -861,6 +923,7 @@
         const steps = cycleAcc | 0;
         cycleAcc -= steps;
         for (let i = 0; i < steps; i++) stepCPU();
+        checkBusAudioEvents();
 
         if (vramDirty) {
           ctx.putImageData(imgData, 0, 0);
