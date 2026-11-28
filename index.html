@@ -507,44 +507,6 @@
       font-weight: 400;
     }
 
-    /* Clean 3-Column Technical Focus Section */
-    .stack-section {
-      margin-top: 56px;
-      padding-top: 36px;
-      border-top: 1px solid var(--border);
-    }
-    .stack-section h2 {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-strong);
-      letter-spacing: -0.01em;
-      margin-bottom: 18px;
-    }
-    .stack-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .stack-col {
-      padding: 20px 22px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: linear-gradient(180deg, var(--card), var(--card-soft));
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-    .stack-col h3 {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-strong);
-      margin-bottom: 8px;
-    }
-    .stack-col p {
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: var(--text);
-    }
-
     /* Quiet Footer */
     footer {
       position: relative;
@@ -574,7 +536,6 @@
       .top-header { flex-direction: column; gap: 18px; padding: 40px 0 30px; }
       .header-actions { padding-top: 0; flex-wrap: wrap; }
       .projects-grid { grid-template-columns: 1fr; }
-      .stack-grid { grid-template-columns: 1fr; }
       .card.wide { grid-column: span 1; grid-template-columns: 1fr; }
       .card.wide .card-media { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 9; min-height: unset; }
     }
@@ -857,24 +818,6 @@
           </div>
         </article>
 
-      </div>
-    </section>
-
-    <section class="stack-section">
-      <h2>Technical Focus</h2>
-      <div class="stack-grid">
-        <div class="stack-col">
-          <h3>Game Development &amp; Graphics</h3>
-          <p>C++20 · C# · Unity (2D/3D) · Raylib 5.0 · OpenGL / OpenGL ES · GLSL · WebAssembly (Emscripten) · Android NDK · CMake · Fixed-Timestep Physics · Object Pooling</p>
-        </div>
-        <div class="stack-col">
-          <h3>Systems &amp; Databases</h3>
-          <p>32-bit RISC Assembly · PostgreSQL 17 · PL/pgSQL · SQLite (WAL) · Python · FastAPI · Docker · Java · MAVLink / PX4 · cflib</p>
-        </div>
-        <div class="stack-col">
-          <h3>Web &amp; Tooling</h3>
-          <p>Node.js · Express.js · Svelte · Payload CMS · JavaScript · HTML5 / CSS · Server-Sent Events · Git · GitHub Actions</p>
-        </div>
       </div>
     </section>
   </main>
