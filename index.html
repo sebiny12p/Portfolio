@@ -153,68 +153,107 @@
     a { color: inherit; text-decoration: none; }
     #stars-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
-    /* Minimal Top Bar */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      border-bottom: 1px solid var(--border);
-      background: var(--nav);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-    .header-inner {
+    /* Main Container */
+    main {
+      position: relative;
+      z-index: 1;
       max-width: 1080px;
       margin: 0 auto;
-      height: 62px;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
+      padding: 0 24px 72px;
     }
-    .brand {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+
+    /* Unified Single Header / Intro */
+    .top-header {
+      padding: 56px 0 38px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .bio-col {
+      max-width: 600px;
+    }
+    .bio-col h1 {
+      font-size: clamp(30px, 3.8vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
       color: var(--text-strong);
     }
-    .brand span {
-      color: var(--text-soft);
-      font-weight: 400;
-      margin-left: 6px;
-    }
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 13.5px;
+    .bio-col p {
+      font-size: 15.5px;
+      line-height: 1.68;
       color: var(--text);
     }
-    .nav-links a { transition: color 0.18s; }
-    .nav-links a:hover { color: var(--text-strong); }
+    .bio-col p strong {
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      flex-shrink: 0;
+    }
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: border-color 0.2s, color 0.2s, transform 0.2s, background 0.2s;
+    }
+    .action-chip.icon-only {
+      width: 38px;
+      padding: 0;
+      justify-content: center;
+    }
+    .action-chip:hover {
+      border-color: var(--border-hi);
+      color: var(--text-strong);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .action-chip svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
 
     /* Discreet Theme Button */
     .theme-selector-wrap { position: relative; }
     .theme-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: border-color 0.2s, color 0.2s;
+      transition: border-color 0.2s, color 0.2s, transform 0.2s, background 0.2s;
     }
-    .theme-btn:hover { border-color: var(--border-hi); color: var(--text-strong); }
+    .theme-btn:hover {
+      border-color: var(--border-hi);
+      color: var(--text-strong);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
     .theme-btn svg { width: 16px; height: 16px; }
     .icon-sun { display: none; }
     html.light .icon-sun { display: block; }
@@ -274,80 +313,6 @@
     }
     html.light .mode-switch { background: rgba(0, 0, 0, 0.1); }
     html.light .mode-switch::after { transform: translateX(17px); }
-
-    /* Main Container */
-    main {
-      position: relative;
-      z-index: 1;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 24px 72px;
-    }
-
-    /* Simple, Grounded Intro */
-    .intro {
-      padding: 56px 0 40px;
-      max-width: 680px;
-    }
-    .intro h1 {
-      font-size: clamp(28px, 3.8vw, 38px);
-      font-weight: 700;
-      letter-spacing: -0.028em;
-      line-height: 1.18;
-      margin-bottom: 14px;
-      color: var(--text-strong);
-    }
-    .intro p {
-      font-size: 16px;
-      line-height: 1.7;
-      color: var(--text);
-      margin-bottom: 22px;
-    }
-    .intro p strong {
-      color: var(--text-strong);
-      font-weight: 500;
-    }
-    .intro-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Clean Buttons */
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 11px;
-      background: var(--btn);
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: 0 8px 22px var(--glow);
-      transition: transform 0.18s, opacity 0.18s;
-    }
-    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.025);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 500;
-      transition: border-color 0.18s, color 0.18s, background 0.18s;
-    }
-    .btn-secondary:hover {
-      border-color: var(--border-hi);
-      color: var(--text-strong);
-      background: var(--accent-soft);
-    }
 
     /* Filter Tabs */
     .toolbar {
@@ -554,36 +519,45 @@
     .footer-links a:hover { color: var(--text-strong); }
 
     @media (max-width: 820px) {
+      .top-header { flex-direction: column; gap: 18px; padding: 40px 0 30px; }
+      .header-actions { padding-top: 0; flex-wrap: wrap; }
       .projects-grid { grid-template-columns: 1fr; }
       .card.wide { grid-column: span 1; grid-template-columns: 1fr; }
       .card.wide .card-media { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 9; min-height: unset; }
     }
     @media (max-width: 600px) {
-      .brand span { display: none; }
-      .nav-links { gap: 14px; font-size: 13px; }
-      .nav-links .hide-sm { display: none; }
-      .intro { padding: 40px 0 32px; }
       main { padding: 0 16px 56px; }
-      .header-inner { padding: 0 16px; }
     }
   </style>
 </head>
 <body>
   <canvas id="stars-bg"></canvas>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#">Sebastian Paris <span>· Sebiny Labs</span></a>
-      <div class="nav-right">
-        <nav class="nav-links">
-          <a href="#work">Work</a>
-          <a class="hide-sm" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder</a>
-          <a class="hide-sm" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam</a>
-          <a href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
-          <a href="mailto:sebinylabs@gmail.com">Contact</a>
-        </nav>
+  <main>
+    <header class="top-header">
+      <div class="bio-col">
+        <h1>Sebastian Paris</h1>
+        <p>
+          Computer Engineering student at <strong>Politehnica University of Bucharest</strong> and indie developer behind <strong>Sebiny Labs</strong> — building commercial and arcade games, real-time C++20 engines, and full-stack web software.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="action-chip" href="https://github.com/sebiny12p" target="_blank" rel="noopener">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="action-chip" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M11.979 0C5.678 0 .511 4.86.002 11.027l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.029 4.524 4.524s-2.03 4.524-4.524 4.524h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0z"/></svg>
+          <span>Steam</span>
+        </a>
+        <a class="action-chip icon-only" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+        <a class="action-chip icon-only" href="mailto:sebinylabs@gmail.com" aria-label="Email sebinylabs@gmail.com" title="sebinylabs@gmail.com">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="m3 7 9 6 9-6"/></svg>
+        </a>
         <div class="theme-selector-wrap">
-          <button class="theme-btn" type="button" onclick="toggleThemeMenu(event)" aria-label="Change theme">
+          <button class="theme-btn" type="button" onclick="toggleThemeMenu(event)" aria-label="Change theme" title="Theme">
             <svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M18.364 5.636l-1.06 1.06M21 12h-1.5M18.364 18.364l-1.06-1.06M12 19.5V21M7.757 17.303l-1.06 1.06M4.5 12H3M7.757 6.697l-1.06-1.06"/><circle cx="12" cy="12" r="4"/></svg>
             <svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
           </button>
@@ -600,23 +574,7 @@
           </div>
         </div>
       </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="intro">
-      <h1>Sebastian Paris</h1>
-      <p>
-        Computer Engineering student at <strong>Politehnica University of Bucharest</strong> and indie developer behind <strong>Sebiny Labs</strong>. I build commercial and arcade games, real-time C++20 engines, and full-stack web software.
-      </p>
-      <div class="intro-links">
-        <a class="btn-primary" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Sebio on Steam</a>
-        <a class="btn-secondary" href="https://playfinder.club/" target="_blank" rel="noopener">Playfinder.club</a>
-        <a class="btn-secondary" href="https://github.com/sebiny12p" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn-secondary" href="https://www.linkedin.com/in/sebastian-paris-6246813b8" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn-secondary" href="mailto:sebinylabs@gmail.com">sebinylabs@gmail.com</a>
-      </div>
-    </section>
+    </header>
 
     <section id="work">
       <div class="toolbar">
