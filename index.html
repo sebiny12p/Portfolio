@@ -129,6 +129,38 @@
       --nav: rgba(239, 246, 238, 0.82); --btn: linear-gradient(135deg, #16a34a, #0d9488); --star-alpha: 0.12;
     }
 
+    html[data-theme="vulcanic"] {
+      --bg: #090303; --bg-soft: #120606; --card: rgba(24, 9, 9, 0.80); --card-soft: rgba(34, 14, 14, 0.58);
+      --panel-strong: rgba(18, 6, 6, 0.94); --border: rgba(255, 255, 255, 0.08); --border-hi: rgba(239, 68, 68, 0.40);
+      --text: #e2cccc; --text-strong: #fff0f0; --text-soft: #a38585; --accent: #ff3b30; --accent-2: #ff8f00;
+      --nav: rgba(9, 3, 3, 0.78); --btn: linear-gradient(135deg, #ff3333, #ff8000); --shadow: 0 18px 60px rgba(0, 0, 0, 0.50);
+      --radial-1: rgba(255, 59, 48, 0.16); --radial-2: rgba(255, 143, 0, 0.11); --radial-3: rgba(255, 208, 0, 0.05);
+      --shine-1: rgba(255, 59, 48, 0.44); --shine-2: rgba(255, 143, 0, 0.26); --accent-soft: rgba(255, 59, 48, 0.10);
+      --glow: rgba(255, 59, 48, 0.24); --star-alpha: 0.85; --star-hue: 12; --star-hue-alt: 35;
+    }
+    html[data-theme="vulcanic"].light {
+      --bg: #fdf5f5; --bg-soft: #fefafa; --card: rgba(255, 245, 245, 0.86); --card-soft: rgba(250, 230, 230, 0.68);
+      --panel-strong: rgba(255, 245, 245, 0.96); --border: rgba(180, 50, 50, 0.12); --border-hi: rgba(239, 68, 68, 0.32);
+      --text: #7a4d4d; --text-strong: #380b0b; --text-soft: #9e6e6e; --accent: #c02626; --accent-2: #ea580c;
+      --nav: rgba(253, 245, 245, 0.82); --btn: linear-gradient(135deg, #c02626, #ea580c); --star-alpha: 0.15;
+    }
+
+    html[data-theme="lightning"] {
+      --bg: #040409; --bg-soft: #080814; --card: rgba(12, 12, 30, 0.80); --card-soft: rgba(18, 18, 44, 0.55);
+      --panel-strong: rgba(6, 6, 18, 0.94); --border: rgba(255, 255, 255, 0.08); --border-hi: rgba(234, 179, 8, 0.40);
+      --text: #e8e8f2; --text-strong: #fffff4; --text-soft: #9898ad; --accent: #eab308; --accent-2: #fbbf24;
+      --nav: rgba(4, 4, 9, 0.78); --btn: linear-gradient(135deg, #ca8a04, #eab308); --shadow: 0 18px 60px rgba(0, 0, 0, 0.52);
+      --radial-1: rgba(234, 179, 8, 0.16); --radial-2: rgba(250, 204, 21, 0.10); --radial-3: rgba(99, 102, 241, 0.06);
+      --shine-1: rgba(234, 179, 8, 0.44); --shine-2: rgba(250, 204, 21, 0.26); --accent-soft: rgba(234, 179, 8, 0.10);
+      --glow: rgba(234, 179, 8, 0.24); --star-alpha: 0.85; --star-hue: 48; --star-hue-alt: 60;
+    }
+    html[data-theme="lightning"].light {
+      --bg: #fcfbfa; --bg-soft: #fefdfc; --card: rgba(255, 252, 240, 0.86); --card-soft: rgba(250, 244, 220, 0.68);
+      --panel-strong: rgba(255, 252, 240, 0.96); --border: rgba(180, 140, 40, 0.12); --border-hi: rgba(202, 138, 4, 0.30);
+      --text: #736340; --text-strong: #3b3005; --text-soft: #9c8965; --accent: #ca8a04; --accent-2: #eab308;
+      --nav: rgba(252, 251, 250, 0.82); --btn: linear-gradient(135deg, #ca8a04, #eab308); --star-alpha: 0.14;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
@@ -292,10 +324,12 @@
     .theme-option:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-strong); }
     .theme-option.active { background: var(--accent-soft); border-color: var(--border-hi); color: var(--text-strong); }
     .swatch { width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0; }
-    .sw-default { background: linear-gradient(135deg, #7c3aed, #0ea5e9); }
-    .sw-neon    { background: linear-gradient(135deg, #e946bd, #00f0ff); }
-    .sw-ocean   { background: linear-gradient(135deg, #0284c7, #06b6d4); }
-    .sw-nature  { background: linear-gradient(135deg, #16a34a, #34d399); }
+    .sw-default   { background: linear-gradient(135deg, #7c3aed, #0ea5e9); }
+    .sw-neon      { background: linear-gradient(135deg, #e946bd, #00f0ff); }
+    .sw-ocean     { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+    .sw-nature    { background: linear-gradient(135deg, #16a34a, #a3e635); }
+    .sw-vulcanic  { background: linear-gradient(135deg, #ff3333, #ff8000); }
+    .sw-lightning { background: linear-gradient(135deg, #eab308, #fef08a); }
     .theme-divider { height: 1px; margin: 4px 0; background: var(--border); }
     .theme-mode-row {
       display: flex; align-items: center; justify-content: space-between;
@@ -580,6 +614,8 @@
             <button class="theme-option" data-theme-id="neon" onclick="setColorTheme('neon')"><span class="swatch sw-neon"></span>Neon</button>
             <button class="theme-option" data-theme-id="ocean" onclick="setColorTheme('ocean')"><span class="swatch sw-ocean"></span>Ocean</button>
             <button class="theme-option" data-theme-id="nature" onclick="setColorTheme('nature')"><span class="swatch sw-nature"></span>Nature</button>
+            <button class="theme-option" data-theme-id="vulcanic" onclick="setColorTheme('vulcanic')"><span class="swatch sw-vulcanic"></span>Vulcanic</button>
+            <button class="theme-option" data-theme-id="lightning" onclick="setColorTheme('lightning')"><span class="swatch sw-lightning"></span>Lightning</button>
             <div class="theme-divider"></div>
             <div class="theme-mode-row">
               <span>Light mode</span>
@@ -840,10 +876,12 @@
     function updateFavicon(colorTheme, mode) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 199 201"><g transform="translate(0,201) scale(0.05,-0.05)" fill="COLOR"><path d="M1783 3628 c-82 -70 -164 -204 -189 -308 -8 -30 -37 -61 -75 -78 -48 -21 -57 -32 -36 -46 20 -13 16 -16 -13 -8 -25 7 -81 -13 -148 -53 -60 -36 -141 -84 -180 -108 -39 -23 -105 -72 -147 -109 -41 -36 -83 -71 -93 -77 -32 -21 -122 -166 -123 -199 -1 -81 -158 -272 -274 -332 -63 -33 -125 -81 -137 -107 -13 -25 -33 -56 -46 -69 -32 -32 -27 -81 13 -126 19 -22 38 -53 41 -69 12 -51 109 -138 268 -240 150 -97 189 -116 169 -83 -6 9 14 15 43 15 30 -1 54 -12 54 -24 0 -13 6 -30 14 -37 7 -8 9 -25 4 -38 -12 -32 157 -112 238 -112 110 0 194 -90 194 -208 0 -123 41 -208 151 -310 58 -56 83 -93 75 -115 -9 -25 -3 -29 29 -18 52 16 83 -27 37 -53 -18 -10 -28 -27 -21 -37 6 -11 3 -19 -7 -19 -24 0 135 -178 182 -203 67 -36 274 142 247 213 -7 18 -1 24 16 18 27 -11 71 85 71 155 0 23 14 37 38 37 92 0 242 202 242 325 0 70 117 160 265 203 266 77 735 465 735 608 0 116 -211 396 -284 377 -20 -5 -31 -2 -25 8 18 30 -74 64 -144 52 -76 -12 -91 27 -38 98 75 99 10 260 -162 402 -102 84 -247 178 -247 160 0 -6 -46 38 -102 98 -57 59 -129 119 -160 133 -43 19 -66 51 -89 120 -72 216 -241 288 -386 164z"/></g></svg>`;
       const colors = {
-        default: { dark: '#8b5cf6', light: '#7c3aed' },
-        neon:    { dark: '#e946bd', light: '#c026a3' },
-        ocean:   { dark: '#38bdf8', light: '#0284c7' },
-        nature:  { dark: '#4ade80', light: '#16a34a' }
+        default:   { dark: '#8b5cf6', light: '#7c3aed' },
+        neon:      { dark: '#e946bd', light: '#c026a3' },
+        ocean:     { dark: '#38bdf8', light: '#0284c7' },
+        nature:    { dark: '#4ade80', light: '#16a34a' },
+        vulcanic:  { dark: '#ff3e3e', light: '#c81e1e' },
+        lightning: { dark: '#facc15', light: '#ca8a04' }
       };
       const c = (colors[colorTheme] || colors.default)[mode === 'light' ? 'light' : 'dark'];
       let link = document.getElementById('dynamic-favicon');
