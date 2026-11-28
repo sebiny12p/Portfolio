@@ -493,6 +493,58 @@
       justify-content: center;
     }
 
+    /* Quiet Role / Meta Header inside Card */
+    .card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-role {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 400;
+    }
+
+    /* Clean 3-Column Technical Focus Section */
+    .stack-section {
+      margin-top: 56px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border);
+    }
+    .stack-section h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-strong);
+      letter-spacing: -0.01em;
+      margin-bottom: 18px;
+    }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .stack-col {
+      padding: 20px 22px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--card), var(--card-soft));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .stack-col h3 {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+    }
+    .stack-col p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
     /* Quiet Footer */
     footer {
       position: relative;
@@ -522,6 +574,7 @@
       .top-header { flex-direction: column; gap: 18px; padding: 40px 0 30px; }
       .header-actions { padding-top: 0; flex-wrap: wrap; }
       .projects-grid { grid-template-columns: 1fr; }
+      .stack-grid { grid-template-columns: 1fr; }
       .card.wide { grid-column: span 1; grid-template-columns: 1fr; }
       .card.wide .card-media { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 9; min-height: unset; }
     }
@@ -538,7 +591,7 @@
       <div class="bio-col">
         <h1>Sebastian Paris</h1>
         <p>
-          Computer Engineering student at <strong>Politehnica University of Bucharest</strong> and indie developer behind <strong>Sebiny Labs</strong> — building commercial and arcade games, real-time C++20 engines, and full-stack web software.
+          B.Sc. Computer Engineering student at <strong>Politehnica University of Bucharest</strong> (English-taught track) and indie developer behind <strong>Sebiny Labs</strong> — building commercial and arcade games, real-time C++20 simulations, and full-stack web software.
         </p>
       </div>
       <div class="header-actions">
@@ -598,12 +651,15 @@
             </a>
           </div>
           <div class="card-body">
-            <h3 class="card-title">Sebio</h3>
+            <div class="card-top">
+              <h3 class="card-title">Sebio</h3>
+              <span class="card-role">Sole Developer · Commercial Release</span>
+            </div>
             <p class="card-desc">
-              Commercial 2D action platformer built solo and released independently under Sebiny Labs. Features nonlinear exploration, two story paths, character customization, and local co-op across Windows and Android.
+              Commercial 2D action platformer built solo and published independently under Sebiny Labs, handling full gameplay development, Steam &amp; itch.io distribution, and the Android port. Focuses on challenging encounters, nonlinear exploration, two branching story paths, character customization, and local co-op.
             </p>
             <div class="card-footer">
-              <div class="tech-line">Unity · C# · Steamworks · Windows &amp; Android</div>
+              <div class="tech-line">Unity · C# · Steamworks · Windows &amp; Android · Source available upon request</div>
               <div class="card-links">
                 <a class="link-btn play" href="https://store.steampowered.com/app/3189190/Sebio/" target="_blank" rel="noopener">Steam</a>
                 <a class="link-btn" href="https://sebastian12p.itch.io/sebio/" target="_blank" rel="noopener">itch.io</a>
@@ -621,15 +677,18 @@
             </a>
           </div>
           <div class="card-body">
-            <h3 class="card-title">Playfinder</h3>
+            <div class="card-top">
+              <h3 class="card-title">Playfinder</h3>
+              <span class="card-role">Full-Stack Developer (2-person team)</span>
+            </div>
             <p class="card-desc">
-              Game discovery and library platform that syncs Steam, Xbox, PlayStation, Epic, GOG, and Nintendo accounts, shapes picks around session time and mood, and includes a real-time multiplayer arcade (including Wardle).
+              Game discovery platform aggregating 20,000+ titles across 9 storefronts (Steam, Xbox, PlayStation, Epic, GOG, Nintendo, and more) with cross-store deduplication, a Session-Shaping &amp; AI quest decision engine, progression economy, and a real-time SSE multiplayer arcade.
             </p>
             <div class="card-footer">
-              <div class="tech-line">Node.js · Express · SQLite · Server-Sent Events · JavaScript</div>
+              <div class="tech-line">Node.js · Express · SQLite · Gemini API · Server-Sent Events · HTML / CSS / JS</div>
               <div class="card-links">
                 <a class="link-btn play" href="https://playfinder.club/" target="_blank" rel="noopener">Visit playfinder.club</a>
-                <a class="link-btn" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle Source</a>
+                <a class="link-btn" href="https://github.com/sebiny12p/Wardle" target="_blank" rel="noopener">Wardle (Open-Source Mini-Game)</a>
               </div>
             </div>
           </div>
@@ -641,15 +700,19 @@
             <img src="assets/railfinity.gif" alt="Ratchet &amp; Clank: Railfinity gameplay" loading="eager" />
           </div>
           <div class="card-body">
-            <h3 class="card-title">Ratchet &amp; Clank: Railfinity</h3>
+            <div class="card-top">
+              <h3 class="card-title">Ratchet &amp; Clank: Railfinity</h3>
+              <span class="card-role">Sole Developer</span>
+            </div>
             <p class="card-desc">
-              Procedural 3D rail-grinding shooter running at a fixed 120 Hz timestep with zero runtime heap allocations, custom GLSL ES shaders, 8 galactic sectors, 6 upgradeable weapons, and an interactive 3D Wardrobe.
+              Procedural 3D rail-grinding shooter across 8 galactic sectors with 6 upgradeable weapons, 4 Boss Dropships, daily mutators, mid-run radio dares, and a 3D Wardrobe. Engineered around a 120 Hz fixed timestep, zero runtime heap allocations, custom 32-bit highp GLSL ES shaders, and a CLI Android NDK toolchain.
             </p>
             <div class="card-footer">
-              <div class="tech-line">C++20 · Raylib 5.0 · OpenGL ES · WebAssembly · Android NDK</div>
+              <div class="tech-line">C++20 · Raylib 5.0 · OpenGL ES · GLSL · WebAssembly · CMake · Android NDK</div>
               <div class="card-links">
                 <a class="link-btn play" href="play/railfinity/" target="_blank" rel="noopener">Play in Browser</a>
                 <a class="link-btn" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0</a>
+                <a class="link-btn" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
                 <a class="link-btn" href="https://github.com/sebiny12p/Ratchet_and_Clank_Railfinity" target="_blank" rel="noopener">GitHub</a>
               </div>
             </div>
@@ -662,15 +725,19 @@
             <img src="assets/flappy_ghost.gif" alt="Destiny: The Flappy Ghost gameplay" loading="lazy" />
           </div>
           <div class="card-body">
-            <h3 class="card-title">Destiny: The Flappy Ghost</h3>
+            <div class="card-top">
+              <h3 class="card-title">Destiny: The Flappy Ghost</h3>
+              <span class="card-role">Sole Developer</span>
+            </div>
             <p class="card-desc">
-              Arcade survival and combat flight game across 8 Destiny biomes with Patrol and Nightfall Strike modes, 6 subclasses with distinct blink mechanics and supers, combat drones, and raid bosses.
+              Arcade survival and combat flight game across 8 Destiny biomes featuring Vanguard Patrol and Nightfall Strike modes, 6 Light/Dark/Prismatic subclasses with distinct Blinks and Supers, 4 Combat Drones, and 8 Raid Bosses on a deterministic 120 Hz PCG32 &amp; zero-alloc particle engine.
             </p>
             <div class="card-footer">
-              <div class="tech-line">C++20 · Raylib 5.0 · Miniaudio · WebAssembly · Android NDK</div>
+              <div class="tech-line">C++20 · Raylib 5.0 · OpenGL ES · Miniaudio · WebAssembly · CMake · Android NDK</div>
               <div class="card-links">
                 <a class="link-btn play" href="play/flappy-ghost/" target="_blank" rel="noopener">Play in Browser</a>
                 <a class="link-btn" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/releases/tag/v1.0" target="_blank" rel="noopener">Download v1.0</a>
+                <a class="link-btn" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
                 <a class="link-btn" href="https://github.com/sebiny12p/Destiny_The_Flappy_Ghost" target="_blank" rel="noopener">GitHub</a>
               </div>
             </div>
@@ -683,12 +750,15 @@
             <img src="assets/scrolls_agora.png" alt="Scrolls of Agora regional exchange and ledger UI" loading="lazy" />
           </div>
           <div class="card-body">
-            <h3 class="card-title">Scrolls of Agora</h3>
+            <div class="card-top">
+              <h3 class="card-title">Scrolls of Agora</h3>
+              <span class="card-role">Sole Developer</span>
+            </div>
             <p class="card-desc">
-              Multi-hub limit orderbook, sealed-bid auction engine, and double-entry financial ledger across 15 normalized tables, using row-level locking and deterministic lock ordering to prevent race-condition dupes and deadlocks.
+              Relational market engine, multi-hub orderbook, sealed-bid kiosk auctions, and zero-sum double-entry ledger across 15 BCNF/3NF tables. Prevents item duplication across 100 concurrent threads via pessimistic row locking, avoids deadlocks with primary-key lock ordering, and traces wash trading with recursive CTEs.
             </p>
             <div class="card-footer">
-              <div class="tech-line">PostgreSQL 17 · PL/pgSQL · Python · FastAPI · Docker</div>
+              <div class="tech-line">PostgreSQL 17 · PL/pgSQL · Python · FastAPI · psycopg Pool · SQLite (WAL) · Docker</div>
               <div class="card-links">
                 <a class="link-btn" href="https://github.com/sebiny12p/Scrolls-of-Agora" target="_blank" rel="noopener">GitHub</a>
               </div>
@@ -702,14 +772,17 @@
             <img src="assets/drone_swarm.gif" alt="3D heterogeneous drone swarm simulation" loading="lazy" />
           </div>
           <div class="card-body">
-            <h3 class="card-title">Heterogeneous Drone Swarm Simulation</h3>
+            <div class="card-top">
+              <h3 class="card-title">Heterogeneous Drone Swarm Simulation</h3>
+              <span class="card-role">Erasmus+ Research Placement (INSA Lyon / INRIA)</span>
+            </div>
             <p class="card-desc">
-              3D flocking and aerodynamic downwash simulation built during an Erasmus+ research exchange, modeling wake constraints across mixed quadrotor weights with a live Hardware-in-the-Loop flight bridge.
+              Real-time 3D simulation modeling aerodynamic downwash constraints across mixed quadrotors (DIONE 2 kg, Crazyflie Bolt 200 g, Crazyflie 27 g), paired with a Hardware-in-the-Loop flight bridge translating simulated velocity fields into live control setpoints under cage safety watchdogs.
             </p>
             <div class="card-footer">
-              <div class="tech-line">C++20 · Raylib 3D · Python · cflib · MAVLink / PX4</div>
+              <div class="tech-line">C++20 · Raylib 3D · Python · cflib · MAVLink / PX4 · Aerodynamics</div>
               <div class="card-links">
-                <span class="muted-note">Academic research codebase (confidential)</span>
+                <span class="muted-note">Confidential academic research codebase</span>
               </div>
             </div>
           </div>
@@ -723,12 +796,15 @@
             </a>
           </div>
           <div class="card-body">
-            <h3 class="card-title">Chamber of Deputies Visitor Portal</h3>
+            <div class="card-top">
+              <h3 class="card-title">Chamber of Deputies Visitor Portal</h3>
+              <span class="card-role">Web Developer (Volunteer &amp; Intern)</span>
+            </div>
             <p class="card-desc">
-              Developed and maintained the front-end of the redesigned public tour booking platform for the Romanian Chamber of Deputies alongside two teammates during an IT Department internship.
+              Developed and maintained the front-end of the redesigned public visitor and tour booking platform in the Romanian Chamber of Deputies IT Department alongside two teammates under university PhD faculty coordination.
             </p>
             <div class="card-footer">
-              <div class="tech-line">Svelte · Payload CMS · HTML / CSS · JavaScript</div>
+              <div class="tech-line">Svelte · Payload CMS · HTML5 · CSS · JavaScript · Owned by Chamber of Deputies</div>
               <div class="card-links">
                 <a class="link-btn" href="https://cic.cdep.ro/" target="_blank" rel="noopener">Visit cic.cdep.ro</a>
               </div>
@@ -742,12 +818,15 @@
             <img src="assets/assembly_pong.gif" alt="The Assembly of Pongs running on SCAT 32-bit RISC CPU" loading="lazy" />
           </div>
           <div class="card-body">
-            <h3 class="card-title">The Assembly of Pongs</h3>
+            <div class="card-top">
+              <h3 class="card-title">The Assembly of Pongs</h3>
+              <span class="card-role">Sole Developer</span>
+            </div>
             <p class="card-desc">
-              Retro arcade Pong written from scratch in pure 32-bit RISC Assembly with memory-mapped I/O polling, flicker-free 80×60 VRAM delta rendering, paddle spin physics, and a 4-tier AI opponent.
+              Retro arcade Pong built from scratch in 100% pure 32-bit RISC Assembly (SCAT ISA) featuring memory-mapped I/O keyboard polling, an 80×60 VRAM framebuffer with flicker-free 60 FPS delta rendering, paddle spin physics, and a 4-tier AI opponent with dynamic rally acceleration.
             </p>
             <div class="card-footer">
-              <div class="tech-line">32-bit RISC Assembly · MMIO · Framebuffer Graphics</div>
+              <div class="tech-line">32-bit RISC Assembly (SCAT ISA) · Computer Architecture · MMIO · Framebuffer Graphics</div>
               <div class="card-links">
                 <a class="link-btn play" href="play/assembly-pong/" target="_blank" rel="noopener">Run in Browser</a>
                 <a class="link-btn" href="https://github.com/sebiny12p/The-Assembly-of-Pongs" target="_blank" rel="noopener">GitHub</a>
@@ -762,12 +841,15 @@
             <img src="assets/harvest_effect.png" alt="The Harvest Effect Java Swing galaxy map UI" loading="lazy" />
           </div>
           <div class="card-body">
-            <h3 class="card-title">The Harvest Effect</h3>
+            <div class="card-top">
+              <h3 class="card-title">The Harvest Effect</h3>
+              <span class="card-role">Sole Developer</span>
+            </div>
             <p class="card-desc">
-              Turn-based cosmic farming simulation with both Java Swing and terminal interfaces, built around an object-oriented domain model with generics, custom exceptions, save persistence, and automated tests.
+              Turn-based cosmic farming simulation featuring both Java Swing and terminal interfaces, built around an object-oriented domain model using abstract classes, interfaces, generics, custom checked exceptions, save/load persistence, and a 613-assertion integration test suite.
             </p>
             <div class="card-footer">
-              <div class="tech-line">Java · Swing · Object-Oriented Design</div>
+              <div class="tech-line">Java · Swing · Generics · Object-Oriented Design · Automated Testing</div>
               <div class="card-links">
                 <a class="link-btn" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener">GitHub</a>
               </div>
@@ -775,6 +857,24 @@
           </div>
         </article>
 
+      </div>
+    </section>
+
+    <section class="stack-section">
+      <h2>Technical Focus</h2>
+      <div class="stack-grid">
+        <div class="stack-col">
+          <h3>Game Development &amp; Graphics</h3>
+          <p>C++20 · C# · Unity (2D/3D) · Raylib 5.0 · OpenGL / OpenGL ES · GLSL · WebAssembly (Emscripten) · Android NDK · CMake · Fixed-Timestep Physics · Object Pooling</p>
+        </div>
+        <div class="stack-col">
+          <h3>Systems &amp; Databases</h3>
+          <p>32-bit RISC Assembly · PostgreSQL 17 · PL/pgSQL · SQLite (WAL) · Python · FastAPI · Docker · Java · MAVLink / PX4 · cflib</p>
+        </div>
+        <div class="stack-col">
+          <h3>Web &amp; Tooling</h3>
+          <p>Node.js · Express.js · Svelte · Payload CMS · JavaScript · HTML5 / CSS · Server-Sent Events · Git · GitHub Actions</p>
+        </div>
       </div>
     </section>
   </main>
