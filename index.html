@@ -675,7 +675,7 @@
         <h2>Selected Work</h2>
         <div class="filters" role="tablist" aria-label="Filter projects">
           <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">All <span class="filter-count">9</span></button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="playable">Playable in Browser <span class="filter-count">3</span></button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="playable">Playable in Browser <span class="filter-count">4</span></button>
           <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="games">Games <span class="filter-count">5</span></button>
           <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="web">Web <span class="filter-count">2</span></button>
           <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="systems">Systems &amp; Research <span class="filter-count">2</span></button>
@@ -892,11 +892,11 @@
         </article>
 
         <!-- 9. The Harvest Effect -->
-        <article class="card" data-cat="games">
+        <article class="card" data-cat="games" data-playable="true">
           <div class="card-media">
-            <a class="card-media-link" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener">
+            <a class="card-media-link" href="play/harvest-effect/" target="_blank" rel="noopener" aria-label="Play The Harvest Effect in browser">
               <img src="assets/harvest_effect.png" alt="The Harvest Effect Java Swing galaxy map UI" loading="lazy" />
-              <span class="media-badge">&#8599; View on GitHub</span>
+              <span class="media-badge">&#9654; Play in Browser</span>
             </a>
           </div>
           <div class="card-body">
@@ -908,8 +908,9 @@
               Turn-based cosmic farming simulation featuring both Java Swing and terminal interfaces, built around an object-oriented domain model using abstract classes, interfaces, generics, custom checked exceptions, save/load persistence, and a 613-assertion integration test suite.
             </p>
             <div class="card-footer">
-              <div class="tech-line">Java · Swing · Generics · Object-Oriented Design · Automated Testing</div>
+              <div class="tech-line">Java · Swing · WebAssembly JVM · Generics · Object-Oriented Design · Automated Testing</div>
               <div class="card-links">
+                <a class="link-btn play" href="play/harvest-effect/" target="_blank" rel="noopener">Play in Browser</a>
                 <a class="link-btn" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener">GitHub</a>
               </div>
             </div>

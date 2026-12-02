@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Harvest Effect — Java Swing WebAssembly | Sebiny Labs</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050713;
+      color: #f4f7ff;
+      font-family: Inter, system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 50px;
+      flex-shrink: 0;
+      background: rgba(5, 7, 19, 0.90);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 10px;
+      z-index: 20;
+    }
+    .left, .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-family: Orbitron, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-title span { color: #22d3ee; }
+    .badge {
+      font-family: Orbitron, monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.08);
+      color: #22d3ee;
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      white-space: nowrap;
+    }
+    a.btn, button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.03);
+      color: #a9b5d2;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: Orbitron, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    a.btn:hover, button.btn:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #f4f7ff;
+      background: rgba(34, 211, 238, 0.10);
+    }
+    button.btn.primary {
+      background: linear-gradient(135deg, #0891b2, #7c3aed);
+      color: #fff;
+      border: none;
+    }
+    #stage-outer {
+      flex: 1;
+      position: relative;
+      background: #040611;
+      overflow: auto;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 960px;
+      min-height: 680px;
+    }
+    #loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.13), #050713 65%);
+      z-index: 15;
+      transition: opacity 0.35s ease;
+    }
+    #loader.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-title {
+      font-family: Orbitron, monospace;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: #22d3ee;
+      text-transform: uppercase;
+    }
+    .bar-bg {
+      width: 260px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #bar-fill {
+      width: 18%;
+      height: 100%;
+      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
+      transition: width 0.35s ease;
+    }
+    #status-txt {
+      font-size: 12px;
+      color: #7280a2;
+      text-align: center;
+      padding: 0 16px;
+    }
+    .controls-hint {
+      margin-top: 6px;
+      max-width: 540px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #9aa8c7;
+      text-align: center;
+    }
+    .controls-hint b { color: #f4f7ff; font-weight: 600; }
+    @media (max-width: 680px) {
+      .badge, .gh-btn { display: none !important; }
+      header { height: 44px; padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="left">
+      <a class="btn" href="../../" tabindex="-1">&larr; Portfolio</a>
+      <img src="icon.png" alt="The Harvest Effect icon" width="24" height="24" style="border-radius:6px;display:block;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.45);" />
+      <div class="brand-title"><span>The Harvest</span> Effect</div>
+      <span class="badge">Java &middot; Swing &middot; WebAssembly JVM</span>
+    </div>
+    <div class="right">
+      <a class="btn gh-btn" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener" tabindex="-1">GitHub</a>
+      <button class="btn primary" type="button" tabindex="-1" onclick="this.blur(); toggleFull();">Fullscreen</button>
+    </div>
+  </header>
+
+  <div id="stage-outer">
+    <div id="loader">
+      <div class="loader-title">Booting Reaper OpenJDK WebAssembly VM</div>
+      <div class="bar-bg"><div id="bar-fill"></div></div>
+      <div id="status-txt">Initializing CheerpJ 4.2 WebAssembly JVM...</div>
+      <div class="controls-hint">
+        Running the native <b>Java Swing</b> JAR directly in browser WebAssembly (saves persist in IndexedDB).<br />
+        <b>Click Star Systems</b> on the Galaxy Map &middot; <b>Space / Enter</b>: Advance Epoch &middot; <b>T</b>: Tech Tree &middot; <b>N</b>: Citadel Nexus
+      </div>
+    </div>
+    <div id="stage"></div>
+  </div>
+
+  <script>
+    function toggleFull() {
+      var el = document.getElementById('stage-outer');
+      if (document.fullscreenElement) {
+        document.exitFullscreen && document.exitFullscreen();
+      } else if (el && el.requestFullscreen) {
+        el.requestFullscreen();
+      }
+    }
+
+    (async function bootHarvestEffect() {
+      var statusEl = document.getElementById('status-txt');
+      var barEl = document.getElementById('bar-fill');
+      var loaderEl = document.getElementById('loader');
+      var stageEl = document.getElementById('stage');
+
+      try {
+        if (typeof cheerpjInit !== 'function') {
+          throw new Error('CheerpJ WebAssembly loader could not be reached.');
+        }
+
+        barEl.style.width = '38%';
+        await cheerpjInit({
+          status: 'none',
+          javaProperties: [
+            'harvest.web=true',
+            'harvest.savedir=/files'
+          ]
+        });
+
+        barEl.style.width = '68%';
+        statusEl.textContent = 'Mounting Java Swing AWT display & loading TheHarvestEffect.jar (303 KB)...';
+
+        var outerEl = document.getElementById('stage-outer');
+        var w = Math.max(960, (outerEl && outerEl.clientWidth) || window.innerWidth);
+        var h = Math.max(680, (outerEl && outerEl.clientHeight) || (window.innerHeight - 50));
+        cheerpjCreateDisplay(w, h, stageEl);
+
+        var baseDir = window.location.pathname
+          .replace(/\/index\.html$/i, '')
+          .replace(/\/?$/, '/');
+        var jarVirtualPath = '/app' + baseDir + 'TheHarvestEffect.jar';
+
+        barEl.style.width = '88%';
+        statusEl.textContent = 'Launching The Harvest Effect Swing Dashboard...';
+
+        // Monitor #stage so the loader fades out as soon as Swing renders its window,
+        // even while cheerpjRunJar stays active for the lifetime of the Swing EDT.
+        var attempts = 0;
+        var loaderHidden = false;
+        function hideLoader() {
+          if (loaderHidden) return;
+          loaderHidden = true;
+          barEl.style.width = '100%';
+          loaderEl.classList.add('fade-out');
+          setTimeout(function() { loaderEl.style.display = 'none'; }, 400);
+        }
+        var checkPainted = setInterval(function() {
+          attempts++;
+          var canvases = stageEl.querySelectorAll('canvas');
+          var painted = false;
+          for (var i = 0; i < canvases.length; i++) {
+            if (canvases[i].width > 100 && canvases[i].height > 100) {
+              painted = true;
+              break;
+            }
+          }
+          var wins = stageEl.querySelectorAll('.cjWindow, [class*="cj"]');
+          if ((painted && attempts >= 6) || (wins.length > 1 && attempts >= 10) || attempts >= 45) {
+            clearInterval(checkPainted);
+            hideLoader();
+          }
+        }, 300);
+
+        await cheerpjRunJar(jarVirtualPath, '--gui');
+        clearInterval(checkPainted);
+        hideLoader();
+      } catch (err) {
+        barEl.style.background = '#ef4444';
+        barEl.style.width = '100%';
+        statusEl.textContent = 'Failed to boot WebAssembly JVM: ' + (err && err.message ? err.message : String(err));
+      }
+    })();
+  </script>
+</body>
+</html>
