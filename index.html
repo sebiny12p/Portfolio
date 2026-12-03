@@ -2,7 +2,7 @@
 <html lang="en" class="dark" data-theme="default">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sebastian Paris — Sebiny Labs</title>
   <meta name="description" content="Sebastian Paris (@sebiny12p) — Computer Engineering student and indie developer building games, C++20 simulations, and web platforms under Sebiny Labs." />
   <meta property="og:title" content="Sebastian Paris — Sebiny Labs" />
@@ -299,13 +299,19 @@
       top: calc(100% + 8px);
       right: 0;
       z-index: 60;
-      min-width: 184px;
+      min-width: 192px;
+      max-width: calc(100vw - 32px);
       padding: 8px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--panel-strong);
       backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       box-shadow: var(--shadow);
+    }
+    .theme-dropdown.align-left {
+      left: 0;
+      right: auto;
     }
     .theme-dropdown.open { display: grid; gap: 3px; }
     .theme-option {
@@ -605,14 +611,37 @@
     .footer-links a:hover { color: var(--text-strong); }
 
     @media (max-width: 820px) {
-      .top-header { flex-direction: column; gap: 18px; padding: 40px 0 30px; }
-      .header-actions { padding-top: 0; flex-wrap: wrap; }
+      .top-header { flex-direction: column; gap: 18px; padding: 36px 0 28px; }
+      .header-actions { padding-top: 0; flex-wrap: wrap; width: 100%; }
       .projects-grid { grid-template-columns: 1fr; }
       .card.wide { grid-column: span 1; grid-template-columns: 1fr; }
       .card.wide .card-media { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 9; min-height: unset; }
     }
     @media (max-width: 600px) {
       main { padding: 0 16px 56px; }
+      .top-header { padding: 28px 0 24px; gap: 16px; }
+      .bio-col h1 { font-size: 28px; margin-bottom: 10px; }
+      .bio-col p { font-size: 14.5px; line-height: 1.62; }
+      .header-actions { gap: 7px; }
+      .action-chip { height: 38px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
+      .action-chip.icon-only, .theme-btn { width: 38px; height: 38px; }
+      .toolbar { flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 16px; margin-bottom: 18px; }
+      .filters { width: 100%; gap: 6px; }
+      .filter-tab { padding: 7px 11px; font-size: 12.5px; }
+      .projects-grid { gap: 16px; }
+      .card { border-radius: 18px; }
+      .card-body, .card.wide .card-body { padding: 18px 18px 20px; gap: 9px; }
+      .card-top { gap: 4px 10px; }
+      .card-title { font-size: 16.5px; }
+      .card-desc { font-size: 14px; line-height: 1.6; }
+      .link-btn { min-height: 38px; padding: 8px 13px; font-size: 12.5px; }
+      footer { padding: 24px 16px 36px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .footer-links { gap: 12px 16px; }
+    }
+    @media (hover: none) {
+      .card:hover, .action-chip:hover, .theme-btn:hover { transform: none; }
+      .card:hover .card-media img { transform: none; }
     }
   </style>
 </head>
@@ -967,10 +996,36 @@
       if (window.__rebuildStars) window.__rebuildStars();
     }
 
+    function positionThemeDropdown() {
+      const dd = document.getElementById('theme-dropdown');
+      const wrap = dd && dd.closest('.theme-selector-wrap');
+      if (!dd || !wrap || !dd.classList.contains('open')) return;
+      dd.classList.remove('align-left');
+      dd.style.transform = '';
+      const rect = dd.getBoundingClientRect();
+      const pad = 12;
+      if (rect.left < pad) {
+        dd.classList.add('align-left');
+        const r2 = dd.getBoundingClientRect();
+        if (r2.right > window.innerWidth - pad) {
+          const shift = (window.innerWidth - pad) - r2.right;
+          dd.style.transform = `translateX(${Math.round(shift)}px)`;
+        }
+      } else if (rect.right > window.innerWidth - pad) {
+        const shift = (window.innerWidth - pad) - rect.right;
+        dd.style.transform = `translateX(${Math.round(shift)}px)`;
+      }
+    }
+
     function toggleThemeMenu(e) {
       e.stopPropagation();
-      document.getElementById('theme-dropdown').classList.toggle('open');
+      const dd = document.getElementById('theme-dropdown');
+      dd.classList.toggle('open');
+      if (dd.classList.contains('open')) {
+        positionThemeDropdown();
+      }
     }
+    window.addEventListener('resize', positionThemeDropdown);
 
     function setColorTheme(id) {
       document.documentElement.setAttribute('data-theme', id);
