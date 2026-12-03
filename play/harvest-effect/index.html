@@ -104,9 +104,17 @@
       min-height: 680px;
       background: #040611;
     }
-    /* Keep AWT display dark from frame 0 so there is no jarring white flash */
-    #stage, #stage > *, #cheerpjDisplay, #stage canvas {
+    /* Keep AWT display dark and fade canvas in only once Swing paints (prevents white flash) */
+    #stage, #stage > *, #cheerpjDisplay {
       background-color: #040611 !important;
+    }
+    #stage canvas {
+      background-color: #040611 !important;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    #stage canvas.painted {
+      opacity: 1;
     }
 
     /* Phase 1: Sebiny Labs Studio Intro (matches Railfinity & Flappy Ghost) */
@@ -180,7 +188,6 @@
       <a class="btn" href="../../" tabindex="-1">&larr; Portfolio</a>
       <img src="icon.png" alt="The Harvest Effect icon" width="24" height="24" style="border-radius:6px;display:block;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.45);" />
       <div class="brand-title"><span>The Harvest</span> Effect</div>
-      <span class="badge">Java &middot; Swing &middot; WebAssembly JVM</span>
     </div>
     <div class="right">
       <a class="btn gh-btn" href="https://github.com/sebiny12p/TheHarvestEffect" target="_blank" rel="noopener" tabindex="-1">GitHub</a>
@@ -303,6 +310,36 @@
         var w = Math.max(960, (outerEl && outerEl.clientWidth) || window.innerWidth);
         var h = Math.max(680, (outerEl && outerEl.clientHeight) || (window.innerHeight - 50));
         cheerpjCreateDisplay(w, h, stageEl);
+
+        // Reveal the AWT canvas once Swing paints its dark MainMenuPanel instead of CheerpJ's blank white buffer
+        var revealTicks = 0;
+        var revealTimer = setInterval(function() {
+          revealTicks++;
+          var canvases = stageEl.querySelectorAll('canvas');
+          var anyReady = false;
+          for (var i = 0; i < canvases.length; i++) {
+            var cv = canvases[i];
+            if (cv.width < 100 || cv.height < 100) continue;
+            try {
+              var c2d = cv.getContext('2d');
+              if (c2d) {
+                var px = c2d.getImageData(12, 12, 1, 1).data;
+                // Blank AWT canvas is opaque white (255,255,255) or transparent (0,0,0,0)
+                if (px[3] > 200 && (px[0] < 210 || px[1] < 210 || px[2] < 210)) {
+                  cv.classList.add('painted');
+                  anyReady = true;
+                }
+              }
+            } catch (e) {
+              cv.classList.add('painted');
+              anyReady = true;
+            }
+          }
+          if (anyReady || revealTicks >= 60) {
+            clearInterval(revealTimer);
+            for (var j = 0; j < canvases.length; j++) canvases[j].classList.add('painted');
+          }
+        }, 80);
 
         var baseDir = window.location.pathname
           .replace(/\/index\.html$/i, '')
