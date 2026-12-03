@@ -104,17 +104,59 @@
       min-height: 680px;
       background: #040611;
     }
-    /* Keep AWT display dark and fade canvas in only once Swing paints (prevents white flash) */
+    /* Keep AWT display dark and reveal Swing canvas with a smooth holo-focus transition */
     #stage, #stage > *, #cheerpjDisplay {
       background-color: #040611 !important;
     }
     #stage canvas {
       background-color: #040611 !important;
       opacity: 0;
-      transition: opacity 0.28s ease;
+      transform: scale(1.03);
+      filter: blur(8px) brightness(0.55);
+      transition:
+        opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform, filter;
     }
     #stage canvas.painted {
       opacity: 1;
+      transform: scale(1);
+      filter: blur(0px) brightness(1);
+    }
+    #stage canvas.settled {
+      transform: none;
+      filter: none;
+      will-change: auto;
+    }
+    /* One-shot Reaper/Mass-Relay cyan holo-sweep on Main Menu reveal */
+    #reveal-sweep {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -18%;
+      height: 18%;
+      z-index: 22;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(34, 211, 238, 0.08) 45%,
+        rgba(34, 211, 238, 0.42) 86%,
+        rgba(139, 92, 246, 0.22) 96%,
+        transparent 100%
+      );
+      box-shadow: 0 2px 26px rgba(34, 211, 238, 0.35);
+    }
+    #reveal-sweep.active {
+      animation: holoSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes holoSweep {
+      0%   { top: -18%; opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 0.85; }
+      100% { top: 105%; opacity: 0; }
     }
 
     /* Phase 1: Sebiny Labs Studio Intro (matches Railfinity & Flappy Ghost) */
@@ -204,6 +246,7 @@
     </div>
 
     <div id="boot-error"></div>
+    <div id="reveal-sweep"></div>
     <div id="stage"></div>
   </div>
 
@@ -311,7 +354,22 @@
         var h = Math.max(680, (outerEl && outerEl.clientHeight) || (window.innerHeight - 50));
         cheerpjCreateDisplay(w, h, stageEl);
 
-        // Reveal the AWT canvas once Swing paints its dark MainMenuPanel instead of CheerpJ's blank white buffer
+        // Reveal the AWT canvas with a smooth holo-focus + sweep once Swing paints its dark MainMenuPanel
+        var revealed = false;
+        function revealCanvases(list) {
+          if (revealed) return;
+          revealed = true;
+          var sweep = document.getElementById('reveal-sweep');
+          if (sweep) sweep.classList.add('active');
+          for (var k = 0; k < list.length; k++) {
+            list[k].classList.add('painted');
+          }
+          setTimeout(function() {
+            var all = stageEl.querySelectorAll('canvas');
+            for (var m = 0; m < all.length; m++) all[m].classList.add('settled');
+          }, 950);
+        }
+
         var revealTicks = 0;
         var revealTimer = setInterval(function() {
           revealTicks++;
@@ -326,18 +384,18 @@
                 var px = c2d.getImageData(12, 12, 1, 1).data;
                 // Blank AWT canvas is opaque white (255,255,255) or transparent (0,0,0,0)
                 if (px[3] > 200 && (px[0] < 210 || px[1] < 210 || px[2] < 210)) {
-                  cv.classList.add('painted');
                   anyReady = true;
+                  break;
                 }
               }
             } catch (e) {
-              cv.classList.add('painted');
               anyReady = true;
+              break;
             }
           }
           if (anyReady || revealTicks >= 60) {
             clearInterval(revealTimer);
-            for (var j = 0; j < canvases.length; j++) canvases[j].classList.add('painted');
+            revealCanvases(canvases);
           }
         }, 80);
 
