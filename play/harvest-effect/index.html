@@ -275,16 +275,6 @@
       pointer-events: none;
       will-change: opacity;
     }
-    #studio-skip {
-      position: absolute;
-      bottom: 28px;
-      font-family: Orbitron, monospace;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: rgba(40, 80, 140, 0.72);
-      opacity: 0;
-      pointer-events: none;
-    }
 
     #boot-error {
       position: absolute;
@@ -321,10 +311,9 @@
 
   <div id="stage-outer">
     <!-- Phase 1: Sebiny Labs Studio Intro -->
-    <div id="studio-intro" title="Click or press Space to skip">
+    <div id="studio-intro">
       <img id="studio-logo" src="../../assets/sebiny_labs_logo.png" alt="Sebiny Labs" />
       <div id="studio-flash"></div>
-      <div id="studio-skip">TAP OR PRESS SPACE TO SKIP</div>
     </div>
 
     <div id="boot-error"></div>
@@ -357,7 +346,6 @@
         var introEl = document.getElementById('studio-intro');
         var logoEl = document.getElementById('studio-logo');
         var flashEl = document.getElementById('studio-flash');
-        var skipEl = document.getElementById('studio-skip');
         var done = false;
 
         try {
@@ -408,7 +396,6 @@
           logoEl.style.opacity = alpha.toFixed(3);
           logoEl.style.transform = 'scale(' + scale.toFixed(4) + ')';
           flashEl.style.opacity = (flash * 0.55).toFixed(3);
-          skipEl.style.opacity = (alpha * 0.85).toFixed(3);
 
           if (t >= 2.35) {
             finish();
