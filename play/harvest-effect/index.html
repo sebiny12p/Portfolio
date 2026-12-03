@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>The Harvest Effect — Java Swing WebAssembly | Sebiny Labs</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
@@ -104,30 +105,111 @@
       min-height: 680px;
       background: #040611;
     }
-    /* Keep AWT display dark and reveal Swing canvas with a smooth holo-focus transition */
+    /* Keep AWT display dark and reveal Swing canvas without touching filter (preserves CheerpJ cjSwapped #cjcanvasfilter) */
     #stage, #stage > *, #cheerpjDisplay {
       background-color: #040611 !important;
     }
     #stage canvas {
       background-color: #040611 !important;
       opacity: 0;
-      transform: scale(1.03);
-      filter: blur(8px) brightness(0.55);
+      transform: scale(1.02);
       transition:
-        opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform, filter;
+        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
     }
     #stage.revealed canvas {
       opacity: 1;
       transform: scale(1);
-      filter: blur(0px) brightness(1);
     }
     #stage.settled canvas {
       transform: none;
-      filter: none;
       will-change: auto;
+    }
+    /* Compositor-driven loader HUD below CheerpJ's centered 266x170 splash (stays 60 FPS during classloading) */
+    #jvm-loader-hud {
+      position: absolute;
+      top: calc(50% + 106px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      width: min(340px, 84vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #jvm-loader-hud.visible {
+      opacity: 1;
+    }
+    #jvm-loader-hud.done {
+      opacity: 0;
+    }
+    .jvm-hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+    .jvm-hud-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(34, 211, 238, 0.18);
+      border-top-color: #22d3ee;
+      border-right-color: #8b5cf6;
+      animation: hudSpin 0.85s linear infinite;
+      will-change: transform;
+      flex-shrink: 0;
+    }
+    @keyframes hudSpin {
+      to { transform: rotate(360deg); }
+    }
+    #jvm-loader-status {
+      font-family: Orbitron, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9ddff0;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .jvm-hud-track {
+      position: relative;
+      width: 260px;
+      max-width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    #jvm-loader-fill {
+      width: 12%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0891b2, #22d3ee, #8b5cf6);
+      transition: width 0.35s ease;
+    }
+    .jvm-hud-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 100%
+      );
+      transform: translateX(-100%);
+      animation: hudShimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform;
+    }
+    @keyframes hudShimmer {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
     /* One-shot Reaper/Mass-Relay cyan holo-sweep on Main Menu reveal */
     #reveal-sweep {
@@ -246,6 +328,16 @@
     </div>
 
     <div id="boot-error"></div>
+    <div id="jvm-loader-hud" aria-hidden="true">
+      <div class="jvm-hud-row">
+        <div class="jvm-hud-spinner"></div>
+        <div id="jvm-loader-status">INITIALIZING WEBASSEMBLY JVM...</div>
+      </div>
+      <div class="jvm-hud-track">
+        <div id="jvm-loader-fill"></div>
+        <div class="jvm-hud-shimmer"></div>
+      </div>
+    </div>
     <div id="reveal-sweep"></div>
     <div id="stage"></div>
   </div>
@@ -331,51 +423,86 @@
     (async function bootHarvestEffect() {
       var stageEl = document.getElementById('stage');
       var errEl = document.getElementById('boot-error');
+      var hudEl = document.getElementById('jvm-loader-hud');
+      var hudStatusEl = document.getElementById('jvm-loader-status');
+      var hudFillEl = document.getElementById('jvm-loader-fill');
 
-      // Phase 1: Play Sebiny Labs studio intro smoothly at 60 FPS before CheerpJ initializes
+      function setHud(pct, text) {
+        if (hudFillEl) hudFillEl.style.width = pct + '%';
+        if (hudStatusEl && text) hudStatusEl.textContent = text;
+      }
+
+      // Phase 1: Start CheerpJ init in parallel while playing the Sebiny Labs studio intro
+      var cjInitPromise = (typeof cheerpjInit === 'function')
+        ? cheerpjInit({
+            status: 'none',
+            javaProperties: [
+              'harvest.web=true',
+              'harvest.savedir=/files'
+            ]
+          })
+        : Promise.reject(new Error('CheerpJ WebAssembly loader could not be reached.'));
+
+      // Prevent unhandledRejection noise if cjInitPromise rejects during studio intro
+      cjInitPromise.catch(function() {});
+
       await playStudioIntro();
 
-      // Phase 2: Hand off directly to CheerpJ (tech splash) -> Harvest Effect Swing Main Menu
+      // Phase 2: Show compositor-driven CheerpJ HUD while JVM & Swing finish booting
+      if (hudEl) hudEl.classList.add('visible');
+      setHud(28, 'INITIALIZING WEBASSEMBLY JVM...');
+
       try {
-        if (typeof cheerpjInit !== 'function') {
-          throw new Error('CheerpJ WebAssembly loader could not be reached.');
-        }
+        await cjInitPromise;
 
-        await cheerpjInit({
-          status: 'none',
-          javaProperties: [
-            'harvest.web=true',
-            'harvest.savedir=/files'
-          ]
-        });
-
+        setHud(52, 'MOUNTING AWT DISPLAY SURFACE...');
         var outerEl = document.getElementById('stage-outer');
         var w = Math.max(960, (outerEl && outerEl.clientWidth) || window.innerWidth);
         var h = Math.max(680, (outerEl && outerEl.clientHeight) || (window.innerHeight - 50));
         cheerpjCreateDisplay(w, h, stageEl);
 
-        // Reveal the AWT canvas with a smooth holo-focus + sweep once Swing paints its dark MainMenuPanel
+        setHud(68, 'LOADING THE HARVEST EFFECT...');
+
+        // Reveal the AWT canvas with a smooth fade/scale + cyan holo-sweep once Swing paints its dark MainMenuPanel
         var revealed = false;
         function revealStage() {
           if (revealed) return;
           revealed = true;
+          setHud(100, 'COMMAND LINK ONLINE');
+          if (hudEl) {
+            hudEl.classList.add('done');
+            setTimeout(function() {
+              hudEl.style.display = 'none';
+            }, 400);
+          }
           var sweep = document.getElementById('reveal-sweep');
           if (sweep) sweep.classList.add('active');
           stageEl.classList.add('revealed');
           setTimeout(function() {
             stageEl.classList.add('settled');
-          }, 950);
+          }, 850);
         }
 
-        // Use an offscreen 1x1 probe canvas so we NEVER call getContext() on CheerpJ's canvas
-        // (calling getContext('2d') on CheerpJ's canvas prevents its WebGL renderer and swaps R/B colors).
+        // Use an offscreen 1x1 probe canvas so we NEVER call getContext() on CheerpJ's canvas.
         var probeCanvas = document.createElement('canvas');
         probeCanvas.width = 1;
         probeCanvas.height = 1;
         var probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
 
         var postCanvasTicks = 0;
+        var swingInitNoted = false;
         var revealTimer = setInterval(function() {
+          var cjDisp = document.getElementById('cheerpjDisplay');
+          if (cjDisp && !cjDisp.classList.contains('cheerpjLoading')) {
+            if (!swingInitNoted) {
+              swingInitNoted = true;
+              setHud(88, 'INITIALIZING SWING INTERFACE...');
+            } else if (postCanvasTicks > 0) {
+              var creep = Math.min(95, 88 + Math.floor(postCanvasTicks / 5));
+              setHud(creep);
+            }
+          }
+
           var canvases = stageEl.querySelectorAll('canvas');
           var hasLargeCanvas = false;
           var anyDarkPainted = false;
@@ -386,10 +513,10 @@
             if (probeCtx) {
               try {
                 probeCtx.clearRect(0, 0, 1, 1);
-                probeCtx.drawImage(cv, 12, 12, 1, 1, 0, 0, 1, 1);
+                probeCtx.drawImage(cv, 20, 20, 1, 1, 0, 0, 1, 1);
                 var px = probeCtx.getImageData(0, 0, 1, 1).data;
-                // Blank AWT canvas is opaque white (255,255,255) or transparent (0,0,0,0)
-                if (px[3] > 200 && (px[0] < 210 || px[1] < 210 || px[2] < 210)) {
+                // Wait strictly for dark navy MainMenuPanel pixels (< 60), ignoring white/light-gray intermediate buffers
+                if (px[3] > 200 && px[0] < 60 && px[1] < 60 && px[2] < 60) {
                   anyDarkPainted = true;
                   break;
                 }
@@ -400,7 +527,7 @@
             }
           }
           if (hasLargeCanvas) postCanvasTicks++;
-          if (anyDarkPainted || postCanvasTicks >= 20) {
+          if (anyDarkPainted || postCanvasTicks >= 45) {
             clearInterval(revealTimer);
             revealStage();
           }
@@ -413,6 +540,7 @@
 
         await cheerpjRunJar(jarVirtualPath, '--gui');
       } catch (err) {
+        if (hudEl) hudEl.style.display = 'none';
         errEl.style.display = 'flex';
         errEl.textContent = 'Failed to boot CheerpJ WebAssembly JVM: ' + (err && err.message ? err.message : String(err));
       }
