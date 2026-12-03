@@ -702,7 +702,6 @@
         <h2>Selected Work</h2>
         <div class="filters" role="tablist" aria-label="Filter projects">
           <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">All <span class="filter-count">9</span></button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="playable">Playable in Browser <span class="filter-count">4</span></button>
           <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="games">Games <span class="filter-count">5</span></button>
           <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="web">Web <span class="filter-count">2</span></button>
           <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="systems">Systems &amp; Research <span class="filter-count">2</span></button>
@@ -1047,7 +1046,7 @@
     });
 
     // Category Filter + URL Hash Sync
-    const validFilters = new Set(['all', 'playable', 'games', 'web', 'systems']);
+    const validFilters = new Set(['all', 'games', 'web', 'systems']);
     function applyProjectFilter(filterKey, updateHash = false) {
       const f = validFilters.has(filterKey) ? filterKey : 'all';
       document.querySelectorAll('.filter-tab').forEach(t => {
@@ -1056,9 +1055,7 @@
         t.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       document.querySelectorAll('.projects-grid .card').forEach(card => {
-        const match = (f === 'all') ||
-                      (f === 'playable' && card.dataset.playable === 'true') ||
-                      (card.dataset.cat === f);
+        const match = (f === 'all') || (card.dataset.cat === f);
         card.classList.toggle('hidden', !match);
       });
       if (updateHash) {
