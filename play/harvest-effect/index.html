@@ -119,12 +119,12 @@
         filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: opacity, transform, filter;
     }
-    #stage canvas.painted {
+    #stage.revealed canvas {
       opacity: 1;
       transform: scale(1);
       filter: blur(0px) brightness(1);
     }
-    #stage canvas.settled {
+    #stage.settled canvas {
       transform: none;
       filter: none;
       will-change: auto;
@@ -356,46 +356,45 @@
 
         // Reveal the AWT canvas with a smooth holo-focus + sweep once Swing paints its dark MainMenuPanel
         var revealed = false;
-        function revealCanvases(list) {
+        function revealStage() {
           if (revealed) return;
           revealed = true;
           var sweep = document.getElementById('reveal-sweep');
           if (sweep) sweep.classList.add('active');
-          for (var k = 0; k < list.length; k++) {
-            list[k].classList.add('painted');
-          }
+          stageEl.classList.add('revealed');
           setTimeout(function() {
-            var all = stageEl.querySelectorAll('canvas');
-            for (var m = 0; m < all.length; m++) all[m].classList.add('settled');
+            stageEl.classList.add('settled');
           }, 950);
         }
 
-        var revealTicks = 0;
+        var postCanvasTicks = 0;
         var revealTimer = setInterval(function() {
-          revealTicks++;
           var canvases = stageEl.querySelectorAll('canvas');
-          var anyReady = false;
+          var hasLargeCanvas = false;
+          var anyDarkPainted = false;
           for (var i = 0; i < canvases.length; i++) {
             var cv = canvases[i];
             if (cv.width < 100 || cv.height < 100) continue;
+            hasLargeCanvas = true;
             try {
               var c2d = cv.getContext('2d');
               if (c2d) {
                 var px = c2d.getImageData(12, 12, 1, 1).data;
                 // Blank AWT canvas is opaque white (255,255,255) or transparent (0,0,0,0)
                 if (px[3] > 200 && (px[0] < 210 || px[1] < 210 || px[2] < 210)) {
-                  anyReady = true;
+                  anyDarkPainted = true;
                   break;
                 }
               }
             } catch (e) {
-              anyReady = true;
+              anyDarkPainted = true;
               break;
             }
           }
-          if (anyReady || revealTicks >= 60) {
+          if (hasLargeCanvas) postCanvasTicks++;
+          if (anyDarkPainted || postCanvasTicks >= 30) {
             clearInterval(revealTimer);
-            revealCanvases(canvases);
+            revealStage();
           }
         }, 80);
 
