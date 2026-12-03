@@ -13,7 +13,7 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #050713;
+      background: #040611;
       color: #f4f7ff;
       font-family: Inter, system-ui, sans-serif;
       overflow: hidden;
@@ -23,7 +23,7 @@
     header {
       height: 50px;
       flex-shrink: 0;
-      background: rgba(5, 7, 19, 0.90);
+      background: rgba(5, 7, 19, 0.92);
       backdrop-filter: blur(20px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
@@ -31,7 +31,7 @@
       justify-content: space-between;
       padding: 0 18px;
       gap: 10px;
-      z-index: 20;
+      z-index: 30;
     }
     .left, .right {
       display: flex;
@@ -89,6 +89,7 @@
       color: #fff;
       border: none;
     }
+
     #stage-outer {
       flex: 1;
       position: relative;
@@ -101,62 +102,72 @@
       height: 100%;
       min-width: 960px;
       min-height: 680px;
+      background: #040611;
     }
-    #loader {
+    /* Keep AWT display dark from frame 0 so there is no jarring white flash */
+    #stage, #stage > *, #cheerpjDisplay, #stage canvas {
+      background-color: #040611 !important;
+    }
+
+    /* Phase 1: Sebiny Labs Studio Intro (matches Railfinity & Flappy Ghost) */
+    #studio-intro {
       position: absolute;
       inset: 0;
+      z-index: 25;
+      background: #80dbff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.13), #050713 65%);
-      z-index: 15;
-      transition: opacity 0.35s ease;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.45s ease;
     }
-    #loader.fade-out {
+    #studio-intro.fade-out {
       opacity: 0;
       pointer-events: none;
     }
-    .loader-title {
+    #studio-logo {
+      max-width: min(640px, 82vw);
+      max-height: 46vh;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.92);
+      will-change: opacity, transform;
+    }
+    #studio-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+    #studio-skip {
+      position: absolute;
+      bottom: 28px;
       font-family: Orbitron, monospace;
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      color: #22d3ee;
-      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(40, 80, 140, 0.72);
+      opacity: 0;
+      pointer-events: none;
     }
-    .bar-bg {
-      width: 260px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    #bar-fill {
-      width: 18%;
-      height: 100%;
-      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
-      transition: width 0.35s ease;
-    }
-    #status-txt {
-      font-size: 12px;
-      color: #7280a2;
-      text-align: center;
-      padding: 0 16px;
-    }
-    .controls-hint {
-      margin-top: 6px;
-      max-width: 540px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 11.5px;
-      line-height: 1.65;
-      color: #9aa8c7;
+
+    #boot-error {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #040611;
+      color: #fca5a5;
+      font-size: 13px;
       text-align: center;
     }
-    .controls-hint b { color: #f4f7ff; font-weight: 600; }
+
     @media (max-width: 680px) {
       .badge, .gh-btn { display: none !important; }
       header { height: 44px; padding: 0 12px; }
@@ -178,15 +189,14 @@
   </header>
 
   <div id="stage-outer">
-    <div id="loader">
-      <div class="loader-title">Booting Reaper OpenJDK WebAssembly VM</div>
-      <div class="bar-bg"><div id="bar-fill"></div></div>
-      <div id="status-txt">Initializing CheerpJ 4.2 WebAssembly JVM...</div>
-      <div class="controls-hint">
-        Running the native <b>Java Swing</b> JAR directly in browser WebAssembly (saves persist in IndexedDB).<br />
-        <b>Click Star Systems</b> on the Galaxy Map &middot; <b>Space / Enter</b>: Advance Epoch &middot; <b>T</b>: Tech Tree &middot; <b>N</b>: Citadel Nexus
-      </div>
+    <!-- Phase 1: Sebiny Labs Studio Intro -->
+    <div id="studio-intro" title="Click or press Space to skip">
+      <img id="studio-logo" src="../../assets/sebiny_labs_logo.png" alt="Sebiny Labs" />
+      <div id="studio-flash"></div>
+      <div id="studio-skip">TAP OR PRESS SPACE TO SKIP</div>
     </div>
+
+    <div id="boot-error"></div>
     <div id="stage"></div>
   </div>
 
@@ -200,18 +210,87 @@
       }
     }
 
-    (async function bootHarvestEffect() {
-      var statusEl = document.getElementById('status-txt');
-      var barEl = document.getElementById('bar-fill');
-      var loaderEl = document.getElementById('loader');
-      var stageEl = document.getElementById('stage');
+    function playStudioIntro() {
+      return new Promise(function(resolve) {
+        var introEl = document.getElementById('studio-intro');
+        var logoEl = document.getElementById('studio-logo');
+        var flashEl = document.getElementById('studio-flash');
+        var skipEl = document.getElementById('studio-skip');
+        var done = false;
 
+        try {
+          var audio = new Audio('../../assets/sebiny_intro.mp3');
+          audio.volume = 0.65;
+          audio.play().catch(function() {});
+        } catch (e) {}
+
+        function finish() {
+          if (done) return;
+          done = true;
+          introEl.removeEventListener('click', finish);
+          window.removeEventListener('keydown', onKey);
+          introEl.classList.add('fade-out');
+          setTimeout(function() {
+            introEl.style.display = 'none';
+            resolve();
+          }, 420);
+        }
+
+        function onKey(e) {
+          if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+            e.preventDefault();
+            finish();
+          }
+        }
+
+        introEl.addEventListener('click', finish);
+        window.addEventListener('keydown', onKey);
+
+        var startTs = null;
+        function tick(ts) {
+          if (done) return;
+          if (!startTs) startTs = ts;
+          var t = (ts - startTs) / 1000;
+
+          // Matches RailRenderer3D.cpp: 0-0.5s fade in, 0.5-1.1s flash pulse, 1.1-1.9s hold, 1.9-2.4s fade out
+          var alpha = 1.0;
+          if (t < 0.5) alpha = t / 0.5;
+          else if (t > 1.9) alpha = Math.max(0, (2.4 - t) / 0.5);
+
+          var flash = 0.0;
+          if (t >= 0.5 && t <= 1.1) {
+            flash = Math.sin(((t - 0.5) / 0.6) * Math.PI);
+          }
+
+          var scale = 0.92 + flash * 0.05;
+          logoEl.style.opacity = alpha.toFixed(3);
+          logoEl.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          flashEl.style.opacity = (flash * 0.55).toFixed(3);
+          skipEl.style.opacity = (alpha * 0.85).toFixed(3);
+
+          if (t >= 2.35) {
+            finish();
+          } else {
+            requestAnimationFrame(tick);
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    (async function bootHarvestEffect() {
+      var stageEl = document.getElementById('stage');
+      var errEl = document.getElementById('boot-error');
+
+      // Phase 1: Play Sebiny Labs studio intro smoothly at 60 FPS before CheerpJ initializes
+      await playStudioIntro();
+
+      // Phase 2: Hand off directly to CheerpJ (tech splash) -> Harvest Effect Swing Main Menu
       try {
         if (typeof cheerpjInit !== 'function') {
           throw new Error('CheerpJ WebAssembly loader could not be reached.');
         }
 
-        barEl.style.width = '38%';
         await cheerpjInit({
           status: 'none',
           javaProperties: [
@@ -219,9 +298,6 @@
             'harvest.savedir=/files'
           ]
         });
-
-        barEl.style.width = '100%';
-        loaderEl.style.display = 'none';
 
         var outerEl = document.getElementById('stage-outer');
         var w = Math.max(960, (outerEl && outerEl.clientWidth) || window.innerWidth);
@@ -235,10 +311,8 @@
 
         await cheerpjRunJar(jarVirtualPath, '--gui');
       } catch (err) {
-        loaderEl.style.display = 'flex';
-        barEl.style.background = '#ef4444';
-        barEl.style.width = '100%';
-        statusEl.textContent = 'Failed to boot WebAssembly JVM: ' + (err && err.message ? err.message : String(err));
+        errEl.style.display = 'flex';
+        errEl.textContent = 'Failed to boot CheerpJ WebAssembly JVM: ' + (err && err.message ? err.message : String(err));
       }
     })();
   </script>
