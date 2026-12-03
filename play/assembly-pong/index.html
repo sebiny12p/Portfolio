@@ -195,7 +195,195 @@
       color: var(--text);
       pointer-events: none;
       white-space: nowrap;
+      opacity: 0;
       transition: opacity 0.4s;
+    }
+
+    /* Phase 1: Sebiny Labs Studio Intro */
+    #studio-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #80dbff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.42s ease;
+    }
+    #studio-intro.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #studio-logo {
+      max-width: min(640px, 82vw);
+      max-height: 46vh;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.92);
+      will-change: opacity, transform;
+    }
+    #studio-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+    #studio-skip {
+      position: absolute;
+      bottom: 28px;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(40, 80, 140, 0.72);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Phase 2: Post-intro CRT Sweep + Arcade Start Overlay */
+    #crt-sweep {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -22%;
+      height: 22%;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(139, 92, 246, 0.12) 45%,
+        rgba(34, 211, 238, 0.45) 88%,
+        transparent 100%
+      );
+      box-shadow: 0 2px 22px rgba(34, 211, 238, 0.35);
+    }
+    #crt-sweep.active {
+      animation: crtSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes crtSweep {
+      0%   { top: -22%; opacity: 0; }
+      18%  { opacity: 1; }
+      85%  { opacity: 0.85; }
+      100% { top: 105%; opacity: 0; }
+    }
+
+    #start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(7px, 2.2%, 14px);
+      padding: 14px 16px;
+      text-align: center;
+      cursor: default;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at 50% 44%, rgba(8, 12, 32, 0.72), rgba(2, 3, 10, 0.90) 80%);
+      backdrop-filter: blur(3px);
+      transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #start-overlay.dismissed {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .start-kicker {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(8px, 1.4vw, 10px);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .start-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(15px, 2.8vw, 24px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-strong);
+      text-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+      line-height: 1.2;
+    }
+    .start-title span {
+      color: var(--purple);
+    }
+    .start-diffs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 2px 0;
+    }
+    .start-diff-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .start-diff-btn:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--text-strong);
+    }
+    .start-diff-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+    }
+    #btn-start-match {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: linear-gradient(135deg, #7c3aed, #0891b2);
+      color: #ffffff;
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(10px, 1.7vw, 12px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(124, 58, 237, 0.42), 0 0 0 1px rgba(34, 211, 238, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    #btn-start-match:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 12px 34px rgba(34, 211, 238, 0.42);
+      filter: brightness(1.08);
+    }
+    #btn-start-match:active {
+      transform: scale(0.98);
+    }
+    .start-hint {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-soft);
     }
 
     .arcade-controls {
@@ -327,10 +515,21 @@
     @media (max-width: 560px) {
       .reg-grid { grid-template-columns: 1fr; }
       .badge { display: none; }
+      #start-overlay { gap: 6px; padding: 10px; }
+      .start-kicker, .start-hint { display: none; }
+      .start-diff-btn { padding: 5px 8px; font-size: 8px; }
+      #btn-start-match { padding: 9px 18px; font-size: 10px; }
     }
   </style>
 </head>
 <body>
+  <!-- Phase 1: Sebiny Labs Studio Intro -->
+  <div id="studio-intro" title="Click or press Space to skip">
+    <img id="studio-logo" src="../../assets/sebiny_labs_logo.png" alt="Sebiny Labs" />
+    <div id="studio-flash"></div>
+    <div id="studio-skip">TAP OR PRESS SPACE TO SKIP</div>
+  </div>
+
   <header>
     <div class="h-side">
       <a class="btn" tabindex="-1" href="../../">&larr; Portfolio</a>
@@ -352,6 +551,19 @@
       </div>
       <div class="screen-wrap" id="court-wrap">
         <canvas id="vram" width="80" height="60"></canvas>
+        <div id="crt-sweep"></div>
+        <div id="start-overlay">
+          <div class="start-kicker">SCAT 32-Bit RISC Arcade &middot; First to 3</div>
+          <div class="start-title"><span>THE ASSEMBLY</span> OF PONGS</div>
+          <div class="start-diffs" role="group" aria-label="Select Difficulty">
+            <button class="start-diff-btn" type="button" data-diff="1">1: Easy</button>
+            <button class="start-diff-btn active" type="button" data-diff="2">2: Normal</button>
+            <button class="start-diff-btn" type="button" data-diff="3">3: Hard</button>
+            <button class="start-diff-btn" type="button" data-diff="4">4: Hyper</button>
+          </div>
+          <button id="btn-start-match" type="button">&#9654; Start Match</button>
+          <div class="start-hint">Press Enter or Space &middot; Steer with W/S, &uarr;/&darr;, or Drag</div>
+        </div>
         <div class="touch-hint" id="touch-hint">Drag on court or use W/S &middot; Tap on match end to restart</div>
       </div>
 
@@ -377,11 +589,11 @@
     <section class="panel">
       <div class="panel-title">
         <span>Von Neumann CPU Inspector (SCAT 32-Bit ISA)</span>
-        <span id="cpu-state-lbl" style="color:var(--green);">RUNNING</span>
+        <span id="cpu-state-lbl" style="color:var(--cyan);">READY</span>
       </div>
 
       <div class="cpu-bar">
-        <button class="btn active" type="button" tabindex="-1" id="btn-run">&#9208; Pause</button>
+        <button class="btn" type="button" tabindex="-1" id="btn-run">&#9654; Start</button>
         <button class="btn" type="button" tabindex="-1" id="btn-step">&#9197; Step 1</button>
         <button class="btn" type="button" tabindex="-1" id="btn-frame">&#9197; +1k Cycles</button>
         <button class="btn" type="button" tabindex="-1" id="btn-reset">&#9889; Reset</button>
@@ -454,8 +666,14 @@
     let lastFrameMs = 0;
     let totalInstr = 0;
     let vramWrites = 0;
-    let running = true;
+    let running = false;
     let vramDirty = true;
+    let introActive = true;
+    let gameStarted = false;
+    let selectedStartDiff = 2;
+
+    const startOverlay = document.getElementById('start-overlay');
+    const crtSweep = document.getElementById('crt-sweep');
 
     const s32 = (x) => (x | 0);
     const u32 = (x) => (x >>> 0);
@@ -715,6 +933,20 @@
     };
 
     window.addEventListener('keydown', (e) => {
+      if (introActive) return;
+      if (!gameStarted) {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          startMatch();
+          return;
+        }
+        const diffMap = { Digit1: 1, Numpad1: 1, Digit2: 2, Numpad2: 2, Digit3: 3, Numpad3: 3, Digit4: 4, Numpad4: 4 };
+        if (e.code in diffMap) {
+          e.preventDefault();
+          selectStartDifficulty(diffMap[e.code]);
+          return;
+        }
+      }
       if (e.code in KEY_MAP) {
         if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
           document.activeElement.blur();
@@ -743,6 +975,10 @@
       const onDown = (e) => {
         if (e.cancelable) e.preventDefault();
         btn.blur();
+        if (!gameStarted) {
+          if (code >= 11 && code <= 14) selectStartDifficulty(code - 10);
+          startMatch();
+        }
         courtPointerActive = false;
         pressMmioKey(code);
         btn.classList.add('held');
@@ -769,6 +1005,7 @@
     }
 
     courtWrap.addEventListener('touchstart', (e) => {
+      if (!gameStarted || (e.target && e.target.closest && e.target.closest('#start-overlay'))) return;
       if (e.cancelable) e.preventDefault();
       if (e.touches.length > 0) {
         courtPointerActive = true;
@@ -777,6 +1014,7 @@
     }, { passive: false });
 
     courtWrap.addEventListener('touchmove', (e) => {
+      if (!gameStarted || (e.target && e.target.closest && e.target.closest('#start-overlay'))) return;
       if (e.cancelable) e.preventDefault();
       if (e.touches.length > 0) {
         courtPointerActive = true;
@@ -785,6 +1023,7 @@
     }, { passive: false });
 
     const endCourtTouch = (e) => {
+      if (!gameStarted || (e.target && e.target.closest && e.target.closest('#start-overlay'))) return;
       if (e.cancelable) e.preventDefault();
       if (!e.touches || e.touches.length === 0) courtPointerActive = false;
     };
@@ -793,6 +1032,7 @@
 
     let mouseCourtDown = false;
     courtWrap.addEventListener('mousedown', (e) => {
+      if (!gameStarted || (e.target && e.target.closest && e.target.closest('#start-overlay'))) return;
       e.preventDefault();
       mouseCourtDown = true;
       courtPointerActive = true;
@@ -831,9 +1071,27 @@
       document.getElementById('st-mips').textContent = running ? formatIpsLabel(targetIps) : 'STEP';
     }
 
-    btnRun.addEventListener('click', () => { btnRun.blur(); setRunState(!running); });
+    function dismissStartOverlay() {
+      if (gameStarted) return;
+      gameStarted = true;
+      if (startOverlay) {
+        startOverlay.classList.add('dismissed');
+        setTimeout(() => { startOverlay.style.display = 'none'; }, 320);
+      }
+      if (touchHint) touchHint.style.opacity = '1';
+    }
+
+    btnRun.addEventListener('click', () => {
+      btnRun.blur();
+      if (!gameStarted) {
+        startMatch();
+        return;
+      }
+      setRunState(!running);
+    });
     document.getElementById('btn-step').addEventListener('click', (e) => {
       e.currentTarget.blur();
+      dismissStartOverlay();
       setRunState(false);
       stepCPU();
       if (vramDirty) { ctx.putImageData(imgData, 0, 0); vramDirty = false; }
@@ -841,6 +1099,7 @@
     });
     document.getElementById('btn-frame').addEventListener('click', (e) => {
       e.currentTarget.blur();
+      dismissStartOverlay();
       setRunState(false);
       for (let i = 0; i < 1000; i++) stepCPU();
       if (vramDirty) { ctx.putImageData(imgData, 0, 0); vramDirty = false; }
@@ -848,8 +1107,13 @@
     });
     document.getElementById('btn-reset').addEventListener('click', (e) => {
       e.currentTarget.blur();
-      resetCPU();
-      refreshInspector();
+      if (!gameStarted) {
+        primeCourt(selectedStartDiff);
+      } else {
+        resetCPU();
+        lowRam.setUint32(0x0004, selectedStartDiff >>> 0, false);
+        refreshInspector();
+      }
     });
 
     // Optional Retro Arcade Beep Synth (watches RAM state transitions without modifying ROM)
@@ -863,24 +1127,37 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
     window.addEventListener('pointerdown', unlockPongAudio, { capture: true, passive: true });
     window.addEventListener('keydown', unlockPongAudio, { capture: true, passive: true });
 
-    function playBeep(freq, durSec, gainVal) {
+    function playBeep(freq, durSec, gainVal, delaySec) {
       if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime;
+      const start = audioCtx.currentTime + (delaySec || 0);
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'square';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(gainVal, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + durSec);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + durSec);
+      osc.start(start);
+      osc.stop(start + durSec);
+    }
+
+    function playStartChime() {
+      if (!sfxEnabled) return;
+      unlockPongAudio();
+      if (!audioCtx) return;
+      const fire = () => {
+        playBeep(440, 0.055, 0.06, 0.00);
+        playBeep(554.37, 0.055, 0.06, 0.06);
+        playBeep(659.25, 0.11, 0.07, 0.12);
+      };
+      if (audioCtx.state === 'running') fire();
+      else audioCtx.resume().then(fire).catch(() => {});
     }
 
     document.getElementById('btn-sfx').addEventListener('click', (e) => {
@@ -913,7 +1190,135 @@
       prevBallDy = dy;
     }
 
-    resetCPU();
+    // Pre-step the SCAT-32 ROM from PC=0 right up to <game_loop> (PC=304) so the court & paddles render cleanly on standby
+    function primeCourt(diff) {
+      resetCPU();
+      lowRam.setUint32(0x0004, (diff || 2) >>> 0, false);
+      let guard = 0;
+      while (regs[15] !== 304 && guard++ < 50000) {
+        stepCPU();
+      }
+      ctx.putImageData(imgData, 0, 0);
+      vramDirty = false;
+      prevBallDx = s32(lowRam.getUint32(0x0038, false));
+      prevBallDy = s32(lowRam.getUint32(0x003C, false));
+      prevP1Score = lowRam.getUint32(0x0010, false);
+      prevP2Score = lowRam.getUint32(0x0014, false);
+      refreshInspector();
+    }
+
+    function selectStartDifficulty(diff) {
+      selectedStartDiff = diff;
+      document.querySelectorAll('.start-diff-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.diff, 10) === diff);
+      });
+      if (!gameStarted) {
+        primeCourt(diff);
+      }
+    }
+
+    function startMatch() {
+      if (gameStarted) return;
+      dismissStartOverlay();
+      playStartChime();
+      setRunState(true);
+    }
+
+    document.querySelectorAll('.start-diff-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btn.blur();
+        const d = parseInt(btn.dataset.diff, 10) || 2;
+        selectStartDifficulty(d);
+      });
+    });
+
+    document.getElementById('btn-start-match').addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.currentTarget.blur();
+      startMatch();
+    });
+
+    function playStudioIntro() {
+      return new Promise((resolve) => {
+        const introEl = document.getElementById('studio-intro');
+        const logoEl = document.getElementById('studio-logo');
+        const flashEl = document.getElementById('studio-flash');
+        const skipEl = document.getElementById('studio-skip');
+        if (!introEl) {
+          introActive = false;
+          resolve();
+          return;
+        }
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          introEl.style.display = 'none';
+          introActive = false;
+          resolve();
+          return;
+        }
+
+        let done = false;
+        try {
+          const audio = new Audio('../../assets/sebiny_intro.mp3');
+          audio.volume = 0.65;
+          audio.play().catch(() => {});
+        } catch (e) {}
+
+        function finish() {
+          if (done) return;
+          done = true;
+          introEl.removeEventListener('click', finish);
+          window.removeEventListener('keydown', onIntroKey, true);
+          introEl.classList.add('fade-out');
+          if (crtSweep) crtSweep.classList.add('active');
+          setTimeout(() => {
+            introEl.style.display = 'none';
+            introActive = false;
+            resolve();
+          }, 420);
+        }
+
+        function onIntroKey(e) {
+          if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            finish();
+          }
+        }
+
+        introEl.addEventListener('click', finish);
+        window.addEventListener('keydown', onIntroKey, true);
+
+        let startTs = null;
+        function tick(ts) {
+          if (done) return;
+          if (!startTs) startTs = ts;
+          const t = (ts - startTs) / 1000;
+
+          let alpha = 1.0;
+          if (t < 0.5) alpha = t / 0.5;
+          else if (t > 1.9) alpha = Math.max(0, (2.4 - t) / 0.5);
+
+          let flash = 0.0;
+          if (t >= 0.5 && t <= 1.1) {
+            flash = Math.sin(((t - 0.5) / 0.6) * Math.PI);
+          }
+
+          const scale = 0.92 + flash * 0.05;
+          logoEl.style.opacity = alpha.toFixed(3);
+          logoEl.style.transform = `scale(${scale.toFixed(4)})`;
+          flashEl.style.opacity = (flash * 0.55).toFixed(3);
+          skipEl.style.opacity = (alpha * 0.85).toFixed(3);
+
+          if (t >= 2.35) finish();
+          else requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    primeCourt(selectedStartDiff);
     let uiTick = 0;
     function frameLoop(nowMs) {
       if (!lastFrameMs) lastFrameMs = nowMs;
@@ -935,8 +1340,8 @@
       }
       requestAnimationFrame(frameLoop);
     }
-    refreshInspector();
     requestAnimationFrame(frameLoop);
+    playStudioIntro();
   </script>
 </body>
 </html>
