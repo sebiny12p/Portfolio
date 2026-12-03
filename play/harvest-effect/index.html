@@ -367,6 +367,13 @@
           }, 950);
         }
 
+        // Use an offscreen 1x1 probe canvas so we NEVER call getContext() on CheerpJ's canvas
+        // (calling getContext('2d') on CheerpJ's canvas prevents its WebGL renderer and swaps R/B colors).
+        var probeCanvas = document.createElement('canvas');
+        probeCanvas.width = 1;
+        probeCanvas.height = 1;
+        var probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+
         var postCanvasTicks = 0;
         var revealTimer = setInterval(function() {
           var canvases = stageEl.querySelectorAll('canvas');
@@ -376,23 +383,24 @@
             var cv = canvases[i];
             if (cv.width < 100 || cv.height < 100) continue;
             hasLargeCanvas = true;
-            try {
-              var c2d = cv.getContext('2d');
-              if (c2d) {
-                var px = c2d.getImageData(12, 12, 1, 1).data;
+            if (probeCtx) {
+              try {
+                probeCtx.clearRect(0, 0, 1, 1);
+                probeCtx.drawImage(cv, 12, 12, 1, 1, 0, 0, 1, 1);
+                var px = probeCtx.getImageData(0, 0, 1, 1).data;
                 // Blank AWT canvas is opaque white (255,255,255) or transparent (0,0,0,0)
                 if (px[3] > 200 && (px[0] < 210 || px[1] < 210 || px[2] < 210)) {
                   anyDarkPainted = true;
                   break;
                 }
+              } catch (e) {
+                anyDarkPainted = true;
+                break;
               }
-            } catch (e) {
-              anyDarkPainted = true;
-              break;
             }
           }
           if (hasLargeCanvas) postCanvasTicks++;
-          if (anyDarkPainted || postCanvasTicks >= 30) {
+          if (anyDarkPainted || postCanvasTicks >= 20) {
             clearInterval(revealTimer);
             revealStage();
           }
