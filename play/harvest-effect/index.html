@@ -220,8 +220,8 @@
           ]
         });
 
-        barEl.style.width = '68%';
-        statusEl.textContent = 'Mounting Java Swing AWT display & loading TheHarvestEffect.jar (303 KB)...';
+        barEl.style.width = '100%';
+        loaderEl.style.display = 'none';
 
         var outerEl = document.getElementById('stage-outer');
         var w = Math.max(960, (outerEl && outerEl.clientWidth) || window.innerWidth);
@@ -233,41 +233,9 @@
           .replace(/\/?$/, '/');
         var jarVirtualPath = '/app' + baseDir + 'TheHarvestEffect.jar';
 
-        barEl.style.width = '88%';
-        statusEl.textContent = 'Launching The Harvest Effect Swing Dashboard...';
-
-        // Monitor #stage so the loader fades out as soon as Swing renders its window,
-        // even while cheerpjRunJar stays active for the lifetime of the Swing EDT.
-        var attempts = 0;
-        var loaderHidden = false;
-        function hideLoader() {
-          if (loaderHidden) return;
-          loaderHidden = true;
-          barEl.style.width = '100%';
-          loaderEl.classList.add('fade-out');
-          setTimeout(function() { loaderEl.style.display = 'none'; }, 400);
-        }
-        var checkPainted = setInterval(function() {
-          attempts++;
-          var canvases = stageEl.querySelectorAll('canvas');
-          var painted = false;
-          for (var i = 0; i < canvases.length; i++) {
-            if (canvases[i].width > 100 && canvases[i].height > 100) {
-              painted = true;
-              break;
-            }
-          }
-          var wins = stageEl.querySelectorAll('.cjWindow, [class*="cj"]');
-          if ((painted && attempts >= 6) || (wins.length > 1 && attempts >= 10) || attempts >= 45) {
-            clearInterval(checkPainted);
-            hideLoader();
-          }
-        }, 300);
-
         await cheerpjRunJar(jarVirtualPath, '--gui');
-        clearInterval(checkPainted);
-        hideLoader();
       } catch (err) {
+        loaderEl.style.display = 'flex';
         barEl.style.background = '#ef4444';
         barEl.style.width = '100%';
         statusEl.textContent = 'Failed to boot WebAssembly JVM: ' + (err && err.message ? err.message : String(err));
