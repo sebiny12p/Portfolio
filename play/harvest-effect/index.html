@@ -350,12 +350,6 @@
         var flashEl = document.getElementById('studio-flash');
         var done = false;
 
-        try {
-          var audio = new Audio('../../assets/sebiny_intro.mp3');
-          audio.volume = 0.65;
-          audio.play().catch(function() {});
-        } catch (e) {}
-
         function finish() {
           if (done) return;
           done = true;
